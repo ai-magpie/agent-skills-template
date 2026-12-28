@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   isSkillName,
   validateSkillDirectory,
   validateSkillsRoot,
-} from '../skills/developing-skills/scripts/lib/skills.mjs';
-import { createSkill } from '../skills/developing-skills/scripts/new-skill.mjs';
-import { installSkills } from '../skills/developing-skills/scripts/install-skills.mjs';
+} from '../skills/developing-skills/scripts/lib/skills.ts';
+import { createSkill } from '../skills/developing-skills/scripts/new-skill.ts';
+import { installSkills } from '../skills/developing-skills/scripts/install-skills.ts';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const actualSkillsRoot = join(repoRoot, 'skills');
@@ -21,13 +21,17 @@ const actualTemplatePath = join(
   'SKILL.template.md',
 );
 
-function tempDir(t) {
+function tempDir(t: TestContext): string {
   const directory = mkdtempSync(join(tmpdir(), 'agent-skills-test-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   return directory;
 }
 
-function addSkill(root, name, options = {}) {
+function addSkill(
+  root: string,
+  name: string,
+  options: { description?: string; body?: string } = {},
+): string {
   const description =
     options.description ?? 'Handles a focused task. Use when the user asks for that task.';
   const body = options.body ?? '# Focused task\n\nDo the task and report the result.';
@@ -165,7 +169,7 @@ test('installSkills copies one skill to a custom target and protects existing co
   assert.equal(installed.length, 1);
   assert.ok(existsSync(join(target, 'developing-skills', 'SKILL.md')));
   assert.ok(existsSync(join(target, 'developing-skills', 'references', 'authoring.md')));
-  assert.ok(existsSync(join(target, 'developing-skills', 'scripts', 'check-skills.mjs')));
+  assert.ok(existsSync(join(target, 'developing-skills', 'scripts', 'check-skills.ts')));
   assert.equal(existsSync(join(target, 'developing-skills', 'README.md')), false);
 
   assert.throws(
@@ -180,4 +184,8 @@ test('installSkills copies one skill to a custom target and protects existing co
     () => installSkills({ targetDir: actualSkillsRoot, names: ['developing-skills'] }),
     /outside the source skills directory/,
   );
+});
+
+test('installSkills requires a target when called without options', () => {
+  assert.throws(() => installSkills(), /target directory is required/);
 });

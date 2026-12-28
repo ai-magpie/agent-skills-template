@@ -4,12 +4,28 @@ import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatIssues, validateSkillsRoot } from './lib/skills.mjs';
+import { errorMessage, formatIssues, validateSkillsRoot } from './lib/skills.ts';
 
 const scriptsDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultSkillsRoot = resolve(scriptsDirectory, '..', '..');
 
-function expandHome(value) {
+export interface InstallSkillsOptions {
+  skillsRoot?: string;
+  targetDir?: string;
+  names?: string[];
+  all?: boolean;
+  force?: boolean;
+}
+
+interface ParsedOptions {
+  targetDir?: string;
+  names: string[];
+  all: boolean;
+  force: boolean;
+  help: boolean;
+}
+
+function expandHome(value: string): string {
   if (value === '~') return homedir();
   if (value.startsWith('~/') || value.startsWith('~\\')) {
     return join(homedir(), value.slice(2));
@@ -17,7 +33,7 @@ function expandHome(value) {
   return value;
 }
 
-function isInside(parent, candidate) {
+function isInside(parent: string, candidate: string): boolean {
   const path = relative(parent, candidate);
   return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path));
 }
@@ -28,7 +44,7 @@ export function installSkills({
   names = [],
   all = false,
   force = false,
-} = {}) {
+}: InstallSkillsOptions = {}): string[] {
   if (!targetDir) throw new Error('target directory is required');
   if (all && names.length > 0) {
     throw new Error('use either --all or --skill, not both');
@@ -70,7 +86,7 @@ export function installSkills({
 
   mkdirSync(targetRoot, { recursive: true });
 
-  const installed = [];
+  const installed: string[] = [];
   for (const name of selected) {
     const source = join(sourceRoot, name);
     const destination = join(targetRoot, name);
@@ -86,7 +102,7 @@ export function installSkills({
   return installed;
 }
 
-function printHelp() {
+function printHelp(): void {
   console.log(`Usage: npm run install:skills -- --to <dir> (--skill <name>... | --all)
 
 Options:
@@ -99,9 +115,14 @@ This is the custom-destination helper. For supported agents, prefer:
   npx skills add <owner>/<repo> --skill <name> -a <agent> -g -y`);
 }
 
-function parseArgs(args) {
-  const options = {
-    targetDir: undefined,
+function readValue(args: string[], index: number, flag: string): string {
+  const value = args[index + 1];
+  if (value === undefined) throw new Error(`${flag} requires a value`);
+  return value;
+}
+
+function parseArgs(args: string[]): ParsedOptions {
+  const options: ParsedOptions = {
     names: [],
     all: false,
     force: false,
@@ -110,6 +131,8 @@ function parseArgs(args) {
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
+    if (arg === undefined) continue;
+
     if (arg === '--help' || arg === '-h') {
       options.help = true;
     } else if (arg === '--all') {
@@ -117,12 +140,12 @@ function parseArgs(args) {
     } else if (arg === '--force') {
       options.force = true;
     } else if (arg === '--to') {
-      options.targetDir = args[index + 1];
+      options.targetDir = readValue(args, index, '--to');
       index += 1;
     } else if (arg.startsWith('--to=')) {
       options.targetDir = arg.slice('--to='.length);
     } else if (arg === '--skill') {
-      options.names.push(args[index + 1]);
+      options.names.push(readValue(args, index, '--skill'));
       index += 1;
     } else if (arg.startsWith('--skill=')) {
       options.names.push(arg.slice('--skill='.length));
@@ -148,13 +171,20 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const options = parseArgs(process.argv.slice(2));
     if (options.help) {
       printHelp();
+    } else if (!options.targetDir) {
+      throw new Error('--to requires a directory');
     } else {
-      const installed = installSkills(options);
+      const installed = installSkills({
+        targetDir: options.targetDir,
+        names: options.names,
+        all: options.all,
+        force: options.force,
+      });
       console.log(`Installed ${installed.length} skill(s):`);
       for (const directory of installed) console.log(`  ${directory}`);
     }
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${errorMessage(error)}`);
     printHelp();
     process.exitCode = 1;
   }

@@ -15,19 +15,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: check
+  validate:
+    name: validate (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['24.0.0', '26']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - name: Install dependencies
         run: npm ci
       - name: Validate skills and tooling
         run: npm run check
+
+  check:
+    name: check
+    needs: validate
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every Node validation to pass
+        if: needs.validate.result != 'success'
+        run: |
+          echo "Node validation result: ${{ needs.validate.result }}"
+          exit 1
