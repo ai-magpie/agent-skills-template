@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -157,6 +166,28 @@ test('createSkill creates only the new skill directory from the template', (t) =
       }),
     /already exists/,
   );
+});
+
+test('new-skill CLI accepts an explicit project skills root', (t) => {
+  const root = join(tempDir(t), 'project-skills');
+  const script = join(repoRoot, 'skills/developing-skills/scripts/new-skill.ts');
+  const result = spawnSync(process.execPath, [script, '--root', root, 'cli-skill'], {
+    encoding: 'utf8',
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(join(root, 'cli-skill', 'SKILL.md')));
+  assert.match(result.stdout, /check-skills\.ts/);
+});
+
+test('new-skill CLI still runs when invoked through a symlinked path', (t) => {
+  const script = join(repoRoot, 'skills/developing-skills/scripts/new-skill.ts');
+  const link = join(tempDir(t), 'new-skill-link.ts');
+  symlinkSync(script, link);
+
+  const result = spawnSync(process.execPath, [link, '--help'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Usage:/);
 });
 
 test('installSkills copies one skill to a custom target and protects existing copies', (t) => {

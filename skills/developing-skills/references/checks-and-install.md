@@ -10,9 +10,9 @@ From this template repository root, after one-time `npm install`:
 npm run check
 ```
 
-This runs the skill validator, the helper test suite, Prettier's check, and Markdown lint. To fix formatting, run `npm run format` and check again. Do not weaken checks to silence a content error.
+This runs the skill validator, TypeScript type checking, the helper test suite, Prettier's formatting check, and Markdown lint. To fix formatting, run `npm run format` and check again. Do not weaken checks to silence a content error.
 
-`npm run check:skills` checks every direct child directory under `skills/`: frontmatter, directory/name agreement, local links, and accidental nested `SKILL.md` files. The validator requires a real skill in `skills/`; it is not an empty-template check.
+`npm run check:skills` checks every direct child directory under `skills/`: frontmatter, directory/name agreement, local links, and accidental nested `SKILL.md` files. The validator expects at least one skill under `skills/`.
 
 If this skill is installed outside the template repository, use its bundled validator instead. It treats the parent of this skill's directory as the skills root:
 
@@ -20,7 +20,7 @@ If this skill is installed outside the template repository, use its bundled vali
 node <this skill directory>/scripts/check-skills.ts
 ```
 
-The copied skill needs its `yaml` dependency before the validator can run: run `npm install` inside the copied `developing-skills` directory once.
+In a standalone copy, run `npm install` once inside the copied `developing-skills` directory so the validator can load its `yaml` dependency.
 
 ## Prove that a skill is portable
 
@@ -32,7 +32,7 @@ npm run install:skills -- --to /tmp/skills-smoke --skill <name>
 
 The target is the directory that directly contains skill folders, not a project root. The helper validates the source first, refuses to write inside the source directory, and refuses to replace an existing skill without `--force`. Use `--all` to copy every skill. It copies the selected directory only, so verify the copied skill still has every file it references.
 
-This helper does not manage a lockfile or later updates. For a supported agent, prefer the official installer below. If the skill is installed outside the template repository, call the copy in its directory directly: `node <this skill directory>/scripts/install-skills.ts --to <dir> --skill <name>`.
+This helper does not manage a lockfile or later updates. For a supported agent, prefer the official installer below. For a standalone copy, run its bundled installer from that copy: `node <this skill directory>/scripts/install-skills.ts --to <dir> --skill <name>`.
 
 The copied skill needs Node.js 24 or newer. Node runs the TypeScript helpers directly, without a build step.
 
@@ -48,6 +48,6 @@ npx skills add <owner>/<repo> --skill <name> -a codex -g -y
 
 Without `-g` the CLI installs into the current project. With `-g` it installs under the selected agent's user-level skills directory. Use `--copy` when independent copies are required instead of the default linking mode. Supported target names and paths are in [the CLI's agent table](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
-DSH reads `.agents/skills` and `~/.agents/skills`; those are also the paths used by the `codex` target. For a different directory such as `~/.dsh/skills`, use the `install:skills` helper with `--to`.
+DSH reads `.agents/skills`, `~/.agents/skills`, `.dsh/skills`, and `~/.dsh/skills`. The first two are also the paths used by the `codex` target. For a `.dsh` root, use the `install:skills` helper with `--to`.
 
-No `.claude-plugin`, `.codex-plugin`, `.claude/skills`, or `.agents/skills` directory is needed for this installation path. Add a native plugin manifest only as a separate, intentional distribution change.
+This install path does not require `.claude-plugin/`, `.codex-plugin/`, `.claude/skills/`, or `.agents/skills/` to be committed in this source repository. Add a native plugin manifest only as a separate, intentional distribution change.

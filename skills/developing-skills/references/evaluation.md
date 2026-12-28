@@ -19,7 +19,7 @@ For most skills, start with:
 - one near miss that shares vocabulary with the skill but needs something else;
 - one real task with a concrete expected result you can inspect.
 
-Add cases when the skill has expensive mistakes or many branches: an ambiguous input, a failure-recovery path, a second distinct user intent, or a baseline run. If you change the description, test more positive and near-miss prompts than behavior cases; improving routing is the goal.
+Add cases for an ambiguous input, a failure-recovery path, or a second distinct user intent. Add a baseline comparison when mistakes are expensive or the skill's value is uncertain. If you change the description, test more positive and near-miss prompts than behavior cases; improving routing is the goal.
 
 Prompts should sound like something a user would actually type. Include their goal, context, and relevant details. "Format this data" tests almost nothing. "Our weekly sales export has a 'Margin' column that comes through blank; can you work out which spreadsheet I mean and fill it?" gives the skill something to get right.
 
@@ -29,7 +29,7 @@ Avoid tests that would pass without the skill. A skill's value shows up when a f
 
 - Use a fresh session or a fresh subagent. The conversation in which you wrote the skill leaks intent and hides gaps in the written instructions.
 - Give the agent the realistic prompt and required inputs. Do not tell it which internal steps to follow or that it is being evaluated.
-- Run a baseline only when the comparison is meaningful: no skill for a new skill, the previous snapshot for an improvement. Keep the prompt, inputs, tools, and environment the same for both runs.
+- For a new skill, compare against running without the skill. For an improvement, compare against the previous snapshot. Keep the prompt, inputs, tools, and environment the same for both runs.
 - For a trigger test, expose only the available skill names and descriptions; do not let the agent read the body before choosing. If your runtime cannot separate metadata from the body, treat a self-report as a weak proxy and say so.
 - Inspect the produced files, commands, and final output. Do not accept the agent's claim that it followed the instructions as evidence that it did.
 
@@ -42,7 +42,7 @@ An assertion is a short, observable statement that can pass only when the task r
 - Good: "The report names the failing test and quotes the relevant log line."
 - Good: "The copied `SKILL.md` contains a description that mentions both the job and a trigger."
 - Weak: "The agent says it reviewed the pull request."
-- Weak: "The answer is thorough." A failed or empty result must not satisfy it.
+- Weak: "The answer is thorough." Thoroughness is not observable, and an empty or failed attempt must not pass.
 
 For a required output shape, check the required sections or fields and at least one substantive value. For a script, run it and inspect exit status plus output. For a judgment-heavy skill, use a short rubric and the evidence behind each score rather than pretending there is one right wording.
 
@@ -58,7 +58,7 @@ Use the observation to decide what to change:
 | The agent ignores a requirement                     | Too many competing instructions, no consequence, or a missing check                 | Remove noise; make the requirement observable or enforce it with a script |
 | Output format varies                                | The result or format is not defined clearly                                         | Add a small required template or example, and an assertion                |
 | It works only in the authoring workspace            | A link, path, dependency, or current-directory assumption escapes the skill         | Make it self-contained and repeat the standalone copy test                |
-| Every run passes, even without the skill            | The test is trivial or repeats what the model already knows                         | Pick a more realistic case or accept that this skill adds little          |
+| The test passes even without the skill              | The test is trivial or repeats what the model already knows                         | Pick a more realistic case or accept that this skill adds little          |
 
 Fix one cause at a time. Then rerun the failing case and the earlier passing cases; a change that fixes one prompt and breaks two others is not an improvement. If the same failure persists after two changes, question the design or the test before adding more rules. Deleting instructions that did not help is part of the edit.
 
@@ -70,7 +70,7 @@ A repeated problem can also reveal a script or template the skill should own. If
 
 ## Know when to stop
 
-You can call the skill ready when its important cases have evidence, the trigger checks cover a realistic near miss, and no known failure remains on a case that matters to the user's task. State any untested paths plainly. Do not keep adding rules merely to make one example pass.
+You can call the skill ready when its important cases have evidence, the trigger checks include a realistic near miss, and no known failure remains on a case that matters to the user's task. State any untested paths plainly. Do not keep adding rules merely to make one example pass.
 
 For subjective results, or acceptance criteria the user owns, show a small sample of the outputs and ask for their verdict. Do not infer their taste from your own satisfaction with the answer.
 

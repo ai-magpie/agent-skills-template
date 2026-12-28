@@ -14,4 +14,4 @@ Include the affected file or commit, the impact, and the smallest reproduction y
 
 ## Scope
 
-This policy covers the repository's skill files, helper scripts, validation logic, and CI configuration. Problems in the agents, shells, and third-party tools used to run skills should be reported to those projects.
+This policy covers the repository's skill files, helper scripts, validation logic, and CI configuration. Problems in agent runtimes, shells, and other third-party tools used to run skills should be reported to those projects.
