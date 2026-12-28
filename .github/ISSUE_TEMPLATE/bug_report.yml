@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a problem with a skill, helper script, validation rule, or installation path.
+title: '[Bug]: '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Remove secrets, private data, and access tokens before posting.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce it?
+      description: Include commands, the prompt or skill used, and any relevant files.
+      placeholder: |
+        1. Run ...
+        2. Use skill ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output or logs
+      description: Paste the command and its output. Remove secrets first.
+      render: shell
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Agent or tool and version, operating system, and Node.js version.
+    validations:
+      required: false

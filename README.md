@@ -107,6 +107,10 @@ The helper scripts and the template ship inside `developing-skills` so that the 
 
 The root does not contain skill content, a per-skill registry, or host-specific plugin manifests. Add those only when a real distribution requirement calls for them.
 
+## Contributing and security
+
+`main` is protected: changes go through a pull request and must pass the required `check` workflow. Before sending a change, run `npm run check`. See [SECURITY.md](.github/SECURITY.md) for the private vulnerability reporting process.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

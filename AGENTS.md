@@ -6,3 +6,4 @@ This repository publishes portable Agent Skills. `skills/` is the product; the r
 - For ordinary skill work, change only `skills/<name>/`. Do not add per-skill entries to root files. If a change needs shared infrastructure, explain why before editing it.
 - A distributable skill must work when only its directory is copied. Do not link to repository-root files or sibling skills.
 - Run `npm run check` before reporting completion. Do not weaken checks to hide a content error.
+- Never push directly to `main`. Create a branch, open a pull request, and let the required `check` workflow pass before merging.
