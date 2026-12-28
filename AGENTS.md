@@ -7,3 +7,4 @@ This repository publishes portable Agent Skills. `skills/` is the product; the r
 - A distributable skill must work when only its directory is copied. Do not link to repository-root files or sibling skills.
 - Run `npm run check` before reporting completion. Do not weaken checks to hide a content error.
 - Never push directly to `main`. Create a branch, open a pull request, and let the required `check` workflow pass before merging.
+- Helper scripts and tests are TypeScript. Node.js 24+ runs them directly; do not add a build step for this code.

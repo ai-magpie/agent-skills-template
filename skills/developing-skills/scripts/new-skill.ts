@@ -3,13 +3,23 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isSkillName } from './lib/skills.mjs';
+import { errorMessage, isSkillName } from './lib/skills.ts';
 
 const scriptsDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultSkillsRoot = resolve(scriptsDirectory, '..', '..');
 const defaultTemplatePath = resolve(scriptsDirectory, '..', 'assets', 'SKILL.template.md');
 
-function titleFromName(name) {
+export interface CreateSkillOptions {
+  skillsRoot?: string;
+  templatePath?: string;
+}
+
+export interface CreatedSkill {
+  directory: string;
+  file: string;
+}
+
+function titleFromName(name: string): string {
   return name
     .split('-')
     .filter(Boolean)
@@ -18,9 +28,9 @@ function titleFromName(name) {
 }
 
 export function createSkill(
-  name,
-  { skillsRoot = defaultSkillsRoot, templatePath = defaultTemplatePath } = {},
-) {
+  name: string,
+  { skillsRoot = defaultSkillsRoot, templatePath = defaultTemplatePath }: CreateSkillOptions = {},
+): CreatedSkill {
   if (!isSkillName(name)) {
     throw new Error('skill name must be 1-64 lowercase letters, digits, or single hyphens');
   }
@@ -50,32 +60,35 @@ export function createSkill(
   return { directory: destination, file: skillFile };
 }
 
-function printHelp() {
+function printHelp(): void {
   console.log(`Usage: npm run new:skill -- <name>
 
 Creates skills/<name>/SKILL.md from this skill's assets/SKILL.template.md.
 The name must be lowercase kebab-case and the directory must not already exist.`);
 }
 
-function isMain() {
-  return process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+function isMain(): boolean {
+  const entry = process.argv[1];
+  return entry !== undefined && import.meta.url === pathToFileURL(resolve(entry)).href;
 }
 
 if (isMain()) {
   const args = process.argv.slice(2);
+  const [name] = args;
+
   if (args.includes('--help') || args.includes('-h')) {
     printHelp();
-  } else if (args.length !== 1) {
+  } else if (name === undefined || args.length > 1) {
     console.error('Expected exactly one skill name.\n');
     printHelp();
     process.exitCode = 1;
   } else {
     try {
-      const { directory, file } = createSkill(args[0]);
+      const { directory, file } = createSkill(name);
       console.log(`Created ${relative(process.cwd(), file)}`);
       console.log(`Edit ${relative(process.cwd(), directory)}/ then run: npm run check`);
     } catch (error) {
-      console.error(`Error: ${error.message}`);
+      console.error(`Error: ${errorMessage(error)}`);
       process.exitCode = 1;
     }
   }

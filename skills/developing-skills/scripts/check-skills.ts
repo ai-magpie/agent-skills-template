@@ -2,12 +2,12 @@
 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatIssues, validateSkillsRoot } from './lib/skills.mjs';
+import { formatIssues, validateSkillsRoot } from './lib/skills.ts';
 
 const scriptsDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultSkillsRoot = resolve(scriptsDirectory, '..', '..');
 
-function printHelp() {
+function printHelp(): void {
   console.log(`Usage: npm run check:skills -- [skills-directory]
 
 Validates every direct child of skills/ against the local Agent Skills rules.
@@ -23,7 +23,8 @@ if (args.includes('--help') || args.includes('-h')) {
   printHelp();
   process.exitCode = 1;
 } else {
-  const skillsRoot = args[0] ? resolve(args[0]) : defaultSkillsRoot;
+  const requestedRoot = args[0];
+  const skillsRoot = requestedRoot ? resolve(requestedRoot) : defaultSkillsRoot;
   const result = validateSkillsRoot(skillsRoot);
 
   if (result.errors.length > 0) {

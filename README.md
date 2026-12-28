@@ -6,15 +6,23 @@ A small, skill-first template for publishing portable [Agent Skills](https://age
 
 - A minimal `skills/<name>/SKILL.md` layout that follows the Agent Skills format.
 - A bundled [`developing-skills`](skills/developing-skills/SKILL.md) skill: the repository's operating guide for agents that add, change, review, or remove skills.
-- Local checks for frontmatter, naming, self-contained links, formatting, Markdown structure, and helper scripts.
+- Local checks for frontmatter, naming, self-contained links, formatting, Markdown structure, helper scripts, and TypeScript types.
 - A scaffold command to start a new skill, and installation paths for users.
 - No per-skill manifest, README, plugin list, or hand-maintained registry.
 
 ## Requirements
 
 - Git
-- Node.js 20 or newer and npm
+- Node.js 24 or newer and npm 11 or newer
 - Network access only for the initial `npm install` and optional `npx skills` installs
+
+## Node toolchain
+
+- `.nvmrc` selects Node 26, the current LTS line, for local work.
+- `package.json` declares `node >=24.0.0` and `npm >=11.0.0` in `engines`, repeats those constraints in `devEngines` for npm, and records the npm version in `packageManager`.
+- `.npmrc` sets `engine-strict=true`, so npm refuses an incompatible runtime instead of only warning.
+- Helper scripts and tests are TypeScript. Node 24+ strips the types and runs `.ts` files directly; there is no build step. `npm run typecheck` runs the compiler without emitting files, and `erasableSyntaxOnly` keeps the source compatible with Node's runtime type stripping.
+- CI runs the full check at the declared Node 24.0.0 minimum and on Node 26. The required `check` status aggregates both runs.
 
 ## Start from this template
 
@@ -26,7 +34,7 @@ cd my-skills
 npm install
 ```
 
-If you use it as your own template, update the repository name and `repository` URL in `package.json`, then replace the installation examples below with your repository path. On GitHub, you can also mark the repository as a template for the **Use this template** button.
+If you use it as your own template, update the repository name and the `homepage`, `bugs`, and `repository` fields in `package.json`, then replace the installation examples below with your repository path. On GitHub, you can also mark the repository as a template for the **Use this template** button.
 
 ## Create a skill
 
@@ -50,7 +58,7 @@ For ordinary skill work, do not edit root files. If a skill needs a new dependen
 npm run check
 ```
 
-This validates every direct child of `skills/`, runs the helper tests, checks Prettier formatting, and lints Markdown. Use `npm run format` before checking if Prettier reports style issues.
+This validates every direct child of `skills/`, type-checks the TypeScript helpers and tests, runs the helper tests, checks Prettier formatting, and lints Markdown. Use `npm run format` before checking if Prettier reports style issues.
 
 The skill validator requires:
 
@@ -97,13 +105,17 @@ skills/
     references/             # loaded only when needed
     assets/SKILL.template.md
     scripts/                # scaffold, validation, copy-install helpers
-.github/workflows/check.yml # CI runs npm run check
+.github/workflows/check.yml # CI checks Node 24 and 26
+.nvmrc                      # local Node version (26 LTS)
+.npmrc                      # enforce package.json engine constraints
 AGENTS.md                   # short instructions for coding agents
 CLAUDE.md                   # pointer for Claude Code
-package.json                # shared dev tooling and workspace
+package.json                # metadata, scripts, and toolchain constraints
+tsconfig.json               # type checking only; no build output
+tests/                      # Node test-runner coverage for helpers
 ```
 
-The helper scripts and the template ship inside `developing-skills` so that the skill stays useful when its directory is copied. Its `scripts/` need Node.js; if you copy the skill outside this repository, run `npm install` inside the copied `developing-skills` directory once to install its `yaml` dependency.
+The helper scripts and the template ship inside `developing-skills` so that the skill stays useful when its directory is copied. Its `scripts/` need Node.js 24+; if you copy the skill outside this repository, run `npm install` inside the copied `developing-skills` directory once to install its `yaml` dependency.
 
 The root does not contain skill content, a per-skill registry, or host-specific plugin manifests. Add those only when a real distribution requirement calls for them.
 

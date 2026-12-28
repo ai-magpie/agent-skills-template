@@ -1,5 +1,7 @@
 node_modules/
 .DS_Store
+*.tsbuildinfo
+coverage/
 
 # Installed copies. Keep skills/ as the only source of truth.
 .agents/skills/

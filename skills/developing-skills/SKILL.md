@@ -21,7 +21,7 @@ description: Use when adding, editing, reviewing, or removing an Agent Skill in 
 2. **Check overlap.** Read sibling `SKILL.md` descriptions first. Extend an existing skill when the job is the same; otherwise create a separate directory.
 3. **Scaffold.** From the template repository root, run `npm run new:skill -- <name>`. It creates only `skills/<name>/SKILL.md`. Edit that file.
 4. **Write.** Use [the authoring guide](references/authoring.md) for description, progressive disclosure, resources, and test design. Add optional directories only when they carry something real.
-5. **Validate.** Run `npm run check`, then fix every reported error. Run `npm run format` when formatting fails. If this skill was copied outside the template repository, its bundled scripts resolve the skills root from the skill's location: run `node <this skill directory>/scripts/check-skills.mjs` instead.
+5. **Validate.** Run `npm run check`, then fix every reported error. Run `npm run format` when formatting fails. If this skill was copied outside the template repository, its bundled scripts resolve the skills root from the skill's location: run `node <this skill directory>/scripts/check-skills.ts` instead.
 6. **Prove it is portable.** Follow [the installation checks](references/checks-and-install.md). Copy only the skill directory to a temporary skills root and confirm its files still resolve there.
 7. **Check behavior.** In a fresh session, try at least two prompts that should trigger this skill and one that should not. Run one realistic task and inspect the result, not just the final answer. If no fresh-session runner is available, say so and mark behavior unverified.
 

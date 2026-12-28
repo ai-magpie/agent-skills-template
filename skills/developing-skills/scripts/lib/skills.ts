@@ -7,27 +7,54 @@ export const SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const TEMPLATE_DESCRIPTION = 'TODO: Describe what this skill does and when an agent should use it.';
 
-function issue(file, message) {
+export interface ValidationIssue {
+  file: string;
+  message: string;
+}
+
+export type SkillFrontmatter = Record<string, unknown>;
+
+export interface ParsedSkill {
+  data: SkillFrontmatter | null;
+  body: string | null;
+  errors: ValidationIssue[];
+}
+
+export interface SkillValidationResult {
+  data: SkillFrontmatter | null;
+  errors: ValidationIssue[];
+}
+
+export interface SkillsRootValidationResult {
+  skills: string[];
+  errors: ValidationIssue[];
+}
+
+function issue(file: string, message: string): ValidationIssue {
   return { file, message };
 }
 
-function isPlainObject(value) {
+function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function characterCount(value) {
+function characterCount(value: string): number {
   return [...value].length;
 }
 
-function isNonEmptyString(value) {
+function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-export function isSkillName(value) {
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export function isSkillName(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 64 && SKILL_NAME_PATTERN.test(value);
 }
 
-export function parseSkillFrontmatter(source, file = 'SKILL.md') {
+export function parseSkillFrontmatter(source: string, file = 'SKILL.md'): ParsedSkill {
   const match = source.match(FRONTMATTER_PATTERN);
   if (!match) {
     return {
@@ -41,26 +68,30 @@ export function parseSkillFrontmatter(source, file = 'SKILL.md') {
 
   let document;
   try {
-    document = parseDocument(match[1], { strict: true, uniqueKeys: true });
+    document = parseDocument(match[1] ?? '', { strict: true, uniqueKeys: true });
   } catch (error) {
     return {
       data: null,
       body: null,
-      errors: [issue(file, `cannot parse YAML frontmatter: ${error.message}`)],
+      errors: [issue(file, `cannot parse YAML frontmatter: ${errorMessage(error)}`)],
     };
   }
 
   if (document.errors.length > 0) {
+    const firstError = document.errors[0];
     return {
       data: null,
       body: null,
       errors: [
-        issue(file, `invalid YAML frontmatter: ${document.errors[0].message.split('\n')[0]}`),
+        issue(
+          file,
+          `invalid YAML frontmatter: ${firstError ? firstError.message.split('\n')[0] : 'unknown error'}`,
+        ),
       ],
     };
   }
 
-  const data = document.toJS();
+  const data: unknown = document.toJS();
   if (!isPlainObject(data)) {
     return {
       data: null,
@@ -76,8 +107,8 @@ export function parseSkillFrontmatter(source, file = 'SKILL.md') {
   };
 }
 
-function walkFiles(root) {
-  const files = [];
+function walkFiles(root: string): string[] {
+  const files: string[] = [];
 
   for (const entry of readdirSync(root, { withFileTypes: true })) {
     if (entry.name === 'node_modules' || entry.name === '.git') continue;
@@ -93,25 +124,32 @@ function walkFiles(root) {
   return files;
 }
 
-function markdownWithoutCode(markdown) {
+function markdownWithoutCode(markdown: string): string {
   return markdown
     .replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '')
     .replace(/`[^`\n]*`/g, '');
 }
 
-function validateMarkdownLinks(file, markdown, skillRoot) {
-  const errors = [];
+function validateMarkdownLinks(
+  file: string,
+  markdown: string,
+  skillRoot: string,
+): ValidationIssue[] {
+  const errors: ValidationIssue[] = [];
   const content = markdownWithoutCode(markdown);
   const linkPattern = /!?\[[^\]\n]*\]\(([^)\n]+)\)/g;
 
   for (const match of content.matchAll(linkPattern)) {
-    let target = match[1].trim();
+    const rawTarget = match[1];
+    if (rawTarget === undefined) continue;
+
+    let target = rawTarget.trim();
 
     if (target.startsWith('<')) {
       const end = target.indexOf('>');
       if (end !== -1) target = target.slice(1, end);
     } else {
-      target = target.split(/\s+/)[0];
+      target = target.split(/\s+/)[0] ?? '';
     }
 
     if (
@@ -123,7 +161,7 @@ function validateMarkdownLinks(file, markdown, skillRoot) {
       continue;
     }
 
-    let pathPart = target.split('#')[0].split('?')[0];
+    let pathPart = target.split('#')[0]?.split('?')[0] ?? '';
     if (!pathPart) continue;
 
     try {
@@ -158,10 +196,10 @@ function validateMarkdownLinks(file, markdown, skillRoot) {
   return errors;
 }
 
-export function validateSkillDirectory(skillDir) {
+export function validateSkillDirectory(skillDir: string): SkillValidationResult {
   const root = resolve(skillDir);
   const skillFile = join(root, 'SKILL.md');
-  const errors = [];
+  const errors: ValidationIssue[] = [];
 
   if (!existsSync(skillFile) || !statSync(skillFile).isFile()) {
     return {
@@ -222,24 +260,27 @@ export function validateSkillDirectory(skillDir) {
   }
 
   if (data.compatibility !== undefined) {
-    if (!isNonEmptyString(data.compatibility)) {
+    const compatibility = data.compatibility;
+    if (!isNonEmptyString(compatibility)) {
       errors.push(issue(skillFile, 'compatibility must be a non-empty string when set'));
-    } else if (characterCount(data.compatibility) > 500) {
+    } else if (characterCount(compatibility) > 500) {
       errors.push(issue(skillFile, 'compatibility must be at most 500 characters'));
     }
   }
 
-  for (const field of ['license', 'allowed-tools']) {
-    if (data[field] !== undefined && !isNonEmptyString(data[field])) {
+  for (const field of ['license', 'allowed-tools'] as const) {
+    const value = data[field];
+    if (value !== undefined && !isNonEmptyString(value)) {
       errors.push(issue(skillFile, `${field} must be a non-empty string when set`));
     }
   }
 
   if (data.metadata !== undefined) {
-    if (!isPlainObject(data.metadata)) {
+    const metadata = data.metadata;
+    if (!isPlainObject(metadata)) {
       errors.push(issue(skillFile, 'metadata must be a mapping'));
     } else {
-      for (const [key, value] of Object.entries(data.metadata)) {
+      for (const [key, value] of Object.entries(metadata)) {
         if (typeof value !== 'string') {
           errors.push(issue(skillFile, `metadata.${key} must be a string`));
         }
@@ -271,11 +312,11 @@ export function validateSkillDirectory(skillDir) {
   return { data, errors };
 }
 
-export function validateSkillsRoot(skillsRoot) {
+export function validateSkillsRoot(skillsRoot: string): SkillsRootValidationResult {
   const root = resolve(skillsRoot);
-  const errors = [];
-  const skills = [];
-  const names = new Set();
+  const errors: ValidationIssue[] = [];
+  const skills: string[] = [];
+  const names = new Set<string>();
 
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     return {
@@ -315,7 +356,7 @@ export function validateSkillsRoot(skillsRoot) {
   return { skills: skills.sort(), errors };
 }
 
-export function formatIssues(issues, cwd = process.cwd()) {
+export function formatIssues(issues: readonly ValidationIssue[], cwd = process.cwd()): string {
   return issues
     .map(({ file, message }) => {
       const display = relative(cwd, file);

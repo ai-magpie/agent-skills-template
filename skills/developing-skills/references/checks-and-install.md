@@ -17,7 +17,7 @@ This runs the skill validator, the helper test suite, Prettier's check, and Mark
 If this skill is installed outside the template repository, use its bundled validator instead. It treats the parent of this skill's directory as the skills root:
 
 ```bash
-node <this skill directory>/scripts/check-skills.mjs
+node <this skill directory>/scripts/check-skills.ts
 ```
 
 The copied skill needs its `yaml` dependency before the validator can run: run `npm install` inside the copied `developing-skills` directory once.
@@ -32,7 +32,9 @@ npm run install:skills -- --to /tmp/skills-smoke --skill <name>
 
 The target is the directory that directly contains skill folders, not a project root. The helper validates the source first, refuses to write inside the source directory, and refuses to replace an existing skill without `--force`. Use `--all` to copy every skill. It copies the selected directory only, so verify the copied skill still has every file it references.
 
-This helper does not manage a lockfile or later updates. For a supported agent, prefer the official installer below. If the skill is installed outside the template repository, call the copy in its directory directly: `node <this skill directory>/scripts/install-skills.mjs --to <dir> --skill <name>`.
+This helper does not manage a lockfile or later updates. For a supported agent, prefer the official installer below. If the skill is installed outside the template repository, call the copy in its directory directly: `node <this skill directory>/scripts/install-skills.ts --to <dir> --skill <name>`.
+
+The copied skill needs Node.js 24 or newer. Node runs the TypeScript helpers directly, without a build step.
 
 ## Install for users
 
