@@ -5,7 +5,7 @@ A small, skill-first template for publishing portable [Agent Skills](https://age
 ## What you get
 
 - A minimal `skills/<name>/SKILL.md` layout that follows the Agent Skills format.
-- A bundled [`developing-skills`](skills/developing-skills/SKILL.md) skill: the repository's operating guide for agents that add, change, review, or remove skills.
+- A bundled [`developing-skills`](skills/developing-skills/SKILL.md) skill: a design, write, evaluate, and refine workflow for turning a repeated task into a discoverable, portable, high-quality skill.
 - Local checks for frontmatter, naming, self-contained links, formatting, Markdown structure, helper scripts, and TypeScript types.
 - A scaffold command to start a new skill, and installation paths for users.
 - No per-skill manifest, README, plugin list, or hand-maintained registry.
@@ -48,7 +48,7 @@ That creates only `skills/reviewing-changes/SKILL.md`. Replace the description a
 npm run check
 ```
 
-You can also read [`skills/developing-skills/SKILL.md`](skills/developing-skills/SKILL.md) and let an agent follow it. It covers how to scope a skill, write a discoverable description, use progressive disclosure, and test a skill before calling it ready.
+You can also read [`skills/developing-skills/SKILL.md`](skills/developing-skills/SKILL.md) and let an agent follow it. It covers how to frame the need, write a discoverable description, choose the right freedom, design realistic trigger and behavior tests, and iterate from evidence.
 
 For ordinary skill work, do not edit root files. If a skill needs a new dependency, shared script, or configuration, stop and treat that as an explicit repository infrastructure change. The root files are listed [below](#repository-layout).
 
@@ -67,7 +67,7 @@ The skill validator requires:
 - Relative links that stay inside the skill directory and resolve to existing files.
 - No nested `SKILL.md` files inside a skill.
 
-Behavior still needs a fresh-session check. Try two prompts that should trigger the skill, one that should not, and one real task. Passing the static checks does not prove the instructions work.
+Behavior still needs a fresh-session check. Try two prompts that should trigger the skill, one that should not, and one real task. Passing the static checks does not prove the instructions work. For the full method, see the skill's [evaluation guide](skills/developing-skills/references/evaluation.md).
 
 ## Install a skill for users
 
