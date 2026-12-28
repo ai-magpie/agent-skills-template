@@ -1,0 +1,112 @@
+# Agent Skills Template
+
+A small, skill-first template for publishing portable [Agent Skills](https://agentskills.io). You add files under `skills/`; shared validation, formatting, and installation plumbing is set up once at the repository root.
+
+## What you get
+
+- A minimal `skills/<name>/SKILL.md` layout that follows the Agent Skills format.
+- A bundled [`developing-skills`](skills/developing-skills/SKILL.md) skill: the repository's operating guide for agents that add, change, review, or remove skills.
+- Local checks for frontmatter, naming, self-contained links, formatting, Markdown structure, and helper scripts.
+- A scaffold command to start a new skill, and installation paths for users.
+- No per-skill manifest, README, plugin list, or hand-maintained registry.
+
+## Requirements
+
+- Git
+- Node.js 20 or newer and npm
+- Network access only for the initial `npm install` and optional `npx skills` installs
+
+## Start from this template
+
+Create a repository from this one, or clone it under a new name:
+
+```bash
+git clone https://github.com/ai-magpie/agent-skills-template.git my-skills
+cd my-skills
+npm install
+```
+
+If you use it as your own template, update the repository name and `repository` URL in `package.json`, then replace the installation examples below with your repository path. On GitHub, you can also mark the repository as a template for the **Use this template** button.
+
+## Create a skill
+
+```bash
+npm run new:skill -- reviewing-changes
+```
+
+That creates only `skills/reviewing-changes/SKILL.md`. Replace the description and the TODO body, then run:
+
+```bash
+npm run check
+```
+
+You can also read [`skills/developing-skills/SKILL.md`](skills/developing-skills/SKILL.md) and let an agent follow it. It covers how to scope a skill, write a discoverable description, use progressive disclosure, and test a skill before calling it ready.
+
+For ordinary skill work, do not edit root files. If a skill needs a new dependency, shared script, or configuration, stop and treat that as an explicit repository infrastructure change. The root files are listed [below](#repository-layout).
+
+## Validate
+
+```bash
+npm run check
+```
+
+This validates every direct child of `skills/`, runs the helper tests, checks Prettier formatting, and lints Markdown. Use `npm run format` before checking if Prettier reports style issues.
+
+The skill validator requires:
+
+- `skills/<name>/SKILL.md`, with a frontmatter `name` that equals `<name>`.
+- A non-empty description of at most 1024 characters that states what the skill does and when to use it, with the template's TODO marker replaced.
+- Relative links that stay inside the skill directory and resolve to existing files.
+- No nested `SKILL.md` files inside a skill.
+
+Behavior still needs a fresh-session check. Try two prompts that should trigger the skill, one that should not, and one real task. Passing the static checks does not prove the instructions work.
+
+## Install a skill for users
+
+The root `skills/*/SKILL.md` layout is directly discoverable by the [`skills` CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md). A user can preview or install a skill without cloning this repository or adding `.claude`, `.codex`, or plugin files here:
+
+```bash
+npx skills add ai-magpie/agent-skills-template --list
+npx skills add ai-magpie/agent-skills-template --skill <name> -a claude-code -g -y
+npx skills add ai-magpie/agent-skills-template --skill <name> -a codex -g -y
+```
+
+Omit `-g` for a project-level installation. These examples use the `claude-code` and `codex` target paths; see the CLI's [supported-agent table](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for others. Use `--copy` when the user needs an independent copy instead of the default linking mode. Use `--skill '*'` to select every skill.
+
+DSH reads `.agents/skills` and `~/.agents/skills`, which are the paths used by the `codex` target. To install into a different directory, such as `~/.dsh/skills`, use the helper below.
+
+### Custom destination
+
+If the target agent's directory is unknown to the CLI, or the user explicitly wants another directory, use the bundled copy helper:
+
+```bash
+npm run install:skills -- --to "$HOME/.agents/skills" --skill <name>
+npm run install:skills -- --to "$HOME/.agents/skills" --all
+```
+
+`--to` is the skills root: a skill lands at `<target>/<name>/`. The helper validates the source first, refuses to write inside this repository's `skills/`, and refuses to overwrite existing directories unless `--force` is passed. It copies files only and does not maintain a lockfile or future updates; prefer the `skills` CLI for supported agents.
+
+Tool-specific copies created during local testing are already ignored by Git. Do not commit them.
+
+## Repository layout
+
+```text
+skills/
+  developing-skills/        # how to work on skills in this repository
+    SKILL.md
+    references/             # loaded only when needed
+    assets/SKILL.template.md
+    scripts/                # scaffold, validation, copy-install helpers
+.github/workflows/check.yml # CI runs npm run check
+AGENTS.md                   # short instructions for coding agents
+CLAUDE.md                   # pointer for Claude Code
+package.json                # shared dev tooling and workspace
+```
+
+The helper scripts and the template ship inside `developing-skills` so that the skill stays useful when its directory is copied. Its `scripts/` need Node.js; if you copy the skill outside this repository, run `npm install` inside the copied `developing-skills` directory once to install its `yaml` dependency.
+
+The root does not contain skill content, a per-skill registry, or host-specific plugin manifests. Add those only when a real distribution requirement calls for them.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

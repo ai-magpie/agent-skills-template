@@ -1,0 +1,32 @@
+{
+  "name": "agent-skills-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A skill-first template for publishing portable Agent Skills.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ai-magpie/agent-skills-template.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "skills/developing-skills"
+  ],
+  "scripts": {
+    "new:skill": "node skills/developing-skills/scripts/new-skill.mjs",
+    "install:skills": "node skills/developing-skills/scripts/install-skills.mjs",
+    "check:skills": "node skills/developing-skills/scripts/check-skills.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:markdown": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
+    "test": "node --test",
+    "check": "npm run check:skills && npm run test && npm run format:check && npm run lint:markdown"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "^0.25.0",
+    "prettier": "^3.10.3"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+
+# Installed copies. Keep skills/ as the only source of truth.
+.agents/skills/
+.claude/skills/
+.codex/skills/
+.dsh/skills/
+
+# Local install state created by skills CLIs.
+skills-lock.json
