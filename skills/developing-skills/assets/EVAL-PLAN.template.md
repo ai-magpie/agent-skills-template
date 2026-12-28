@@ -5,7 +5,7 @@
 - **Skill:** `skills/<skill-name>/SKILL.md`
 - **Old version or commit:** `<path or SHA, or "new skill">`
 - **Date and run context:** `<fresh session / subagent; runtime and model if relevant>`
-- **What should improve:** `<one sentence>`
+- **Target improvement:** `<one sentence>`
 
 ## Trigger cases
 

@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { errorMessage, formatIssues, validateSkillsRoot } from './lib/skills.ts';
+import { errorMessage, formatIssues, isMainModule, validateSkillsRoot } from './lib/skills.ts';
 
 const scriptsDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultSkillsRoot = resolve(scriptsDirectory, '..', '..');
@@ -166,7 +166,7 @@ function parseArgs(args: string[]): ParsedOptions {
   return options;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options.help) {

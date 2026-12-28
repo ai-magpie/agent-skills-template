@@ -38,6 +38,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Agent or tool and version, operating system, and Node.js version.
+      description: Agent or tool (and version), operating system, and Node.js version.
     validations:
       required: false

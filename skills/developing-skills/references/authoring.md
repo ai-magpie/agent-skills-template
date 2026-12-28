@@ -1,6 +1,6 @@
 # Authoring guide
 
-Read this after framing the need and before drafting. The validator checks the package mechanics; this guide covers the design decisions that make the instructions useful.
+Read this after framing the need and before drafting. The validator checks structural requirements; this guide covers the design decisions that make the instructions useful.
 
 ## Decide whether a skill is the right tool
 
@@ -18,7 +18,7 @@ Be able to state these in a few sentences:
 
 If the user has not supplied these, infer what you can from the repository and ask only about decisions that change the design.
 
-Choose how much freedom the instructions need. When several approaches can work, explain the goal and the principles and let the agent decide. When a step is fragile, safety-critical, or must be consistent, give the exact command, template, or check. The more ways a step can fail, the less freedom it should have.
+Choose how much freedom the instructions need. When several approaches can work, explain the goal and the principles and let the agent decide. When a step is fragile, safety-critical, or must be consistent, give the exact command, template, or check. The greater the cost of a wrong step, the more prescriptive the instruction should be.
 
 ## Name and description
 
@@ -46,7 +46,7 @@ Choose how much freedom the instructions need. When several approaches can work,
 - Use `scripts/` for deterministic, repeatable operations such as validation, conversion, or packaging. Give scripts clear error messages, declare their dependencies inside the skill, and test both success and failure paths.
 - Use `assets/` for files the skill consumes when producing output, especially templates and fixtures.
 - Do not add a `README.md`, an empty directory, or another document to every skill. Add a resource only when it helps an agent or user do the job.
-- If following the instructions still requires many separate steps for the same task, look for a script to package once rather than repeating the procedure in prose.
+- When every run would otherwise repeat the same deterministic steps, add a script that does them once and point to it from the skill.
 
 ## Keep it portable and predictable
 

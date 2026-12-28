@@ -2,12 +2,13 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { errorMessage, isSkillName } from './lib/skills.ts';
+import { fileURLToPath } from 'node:url';
+import { errorMessage, isMainModule, isSkillName } from './lib/skills.ts';
 
 const scriptsDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultSkillsRoot = resolve(scriptsDirectory, '..', '..');
 const defaultTemplatePath = resolve(scriptsDirectory, '..', 'assets', 'SKILL.template.md');
+const checkScript = resolve(scriptsDirectory, 'check-skills.ts');
 
 export interface CreateSkillOptions {
   skillsRoot?: string;
@@ -17,6 +18,11 @@ export interface CreateSkillOptions {
 export interface CreatedSkill {
   directory: string;
   file: string;
+}
+
+interface ParsedOptions {
+  name?: string;
+  skillsRoot?: string;
 }
 
 function titleFromName(name: string): string {
@@ -38,7 +44,7 @@ export function createSkill(
   const destination = join(skillsRoot, name);
   if (existsSync(destination)) {
     throw new Error(
-      `skills/${name} already exists; choose another name or edit the existing skill`,
+      `a skill directory already exists at ${destination}; choose another name or edit the existing skill`,
     );
   }
 
@@ -53,7 +59,7 @@ export function createSkill(
     .replace(templateName, `name: ${name}`)
     .replace(templateTitle, `# ${titleFromName(name)}`);
 
-  mkdirSync(destination);
+  mkdirSync(destination, { recursive: true });
   const skillFile = join(destination, 'SKILL.md');
   writeFileSync(skillFile, content);
 
@@ -61,34 +67,77 @@ export function createSkill(
 }
 
 function printHelp(): void {
-  console.log(`Usage: npm run new:skill -- <name>
+  console.log(`Usage:
+  npm run new:skill -- <name>
+  node <this skill directory>/scripts/new-skill.ts [--root <skills-root>] <name>
 
-Creates skills/<name>/SKILL.md from this skill's assets/SKILL.template.md.
-The name must be lowercase kebab-case and the directory must not already exist.`);
+Creates <skills-root>/<name>/SKILL.md from this skill's assets/SKILL.template.md.
+The root defaults to the parent of this skill's directory. Use --root to create a
+skill in another project's skills directory instead. The name must be lowercase
+kebab-case, and the target directory must not already exist.`);
 }
 
-function isMain(): boolean {
-  const entry = process.argv[1];
-  return entry !== undefined && import.meta.url === pathToFileURL(resolve(entry)).href;
+function takeValue(args: string[], index: number, flag: string): string {
+  const value = args[index + 1];
+  if (value === undefined || value.startsWith('--')) throw new Error(`${flag} requires a value`);
+  return value;
 }
 
-if (isMain()) {
+function parseArgs(args: string[]): ParsedOptions {
+  const options: ParsedOptions = {};
+
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === undefined) continue;
+
+    if (arg === '--root') {
+      options.skillsRoot = takeValue(args, index, '--root');
+      index += 1;
+    } else if (arg.startsWith('--root=')) {
+      options.skillsRoot = arg.slice('--root='.length);
+      if (!options.skillsRoot) throw new Error('--root requires a value');
+    } else if (arg.startsWith('-')) {
+      throw new Error(`unknown option: ${arg}`);
+    } else if (options.name !== undefined) {
+      throw new Error('Expected exactly one skill name.');
+    } else {
+      options.name = arg;
+    }
+  }
+
+  return options;
+}
+
+function quoted(value: string): string {
+  return /^[A-Za-z0-9_./:@+-]+$/.test(value) ? value : JSON.stringify(value);
+}
+
+function displayPath(value: string): string {
+  const pathFromCwd = relative(process.cwd(), value);
+  return pathFromCwd && !pathFromCwd.startsWith('..') ? pathFromCwd : value;
+}
+
+if (isMainModule(import.meta.url)) {
   const args = process.argv.slice(2);
-  const [name] = args;
 
   if (args.includes('--help') || args.includes('-h')) {
     printHelp();
-  } else if (name === undefined || args.length > 1) {
-    console.error('Expected exactly one skill name.\n');
-    printHelp();
-    process.exitCode = 1;
   } else {
     try {
-      const { directory, file } = createSkill(name);
-      console.log(`Created ${relative(process.cwd(), file)}`);
-      console.log(`Edit ${relative(process.cwd(), directory)}/ then run: npm run check`);
+      const options = parseArgs(args);
+      if (options.name === undefined) throw new Error('Expected exactly one skill name.');
+
+      const createOptions = options.skillsRoot ? { skillsRoot: options.skillsRoot } : {};
+      const { directory, file } = createSkill(options.name, createOptions);
+      const root = resolve(directory, '..');
+
+      console.log(`Created ${displayPath(file)}`);
+      console.log(`Edit ${displayPath(directory)}/`);
+      console.log('Then validate with `npm run check` in the template repository, or with:');
+      console.log(`  node ${quoted(checkScript)} ${quoted(root)}`);
     } catch (error) {
       console.error(`Error: ${errorMessage(error)}`);
+      console.error('Run with --help to see usage.');
       process.exitCode = 1;
     }
   }
