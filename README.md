@@ -1,10 +1,11 @@
 # Agent Skills Template
 
-A skill-first template for authoring, testing, and publishing portable [Agent Skills](https://agentskills.io). Put a skill in `skills/<name>/`; one command validates the repository, and the same folders install with the `skills` CLI.
+A skill-first template for authoring, testing, publishing, and maintaining portable [Agent Skills](https://agentskills.io). Put a skill in `skills/<name>/`; one command validates the repository, and the same folders install with the `skills` CLI.
 
 **Choose your path:**
 
 - Use the bundled authoring guide: [Install developing-skills](#install-developing-skills)
+- Run a maintenance check: [Maintain the repository](#maintain-the-repository)
 - Use this repository as a starting point: [Start from this template](#start-from-this-template)
 - Add or change a skill here: [Create a skill](#create-a-skill)
 
@@ -31,15 +32,15 @@ npx skills add ai-magpie/agent-skills-template --skill developing-skills -a code
 - Omit `-g` to install into the current project only.
 - DSH has no separate target in the current CLI. Its project roots are `.dsh/skills/` and `.agents/skills/`, and its user roots are `~/.dsh/skills/` and `~/.agents/skills/`. Use the `codex` target for the shared `.agents` directories.
 - Use `--copy` if you need independent files rather than the CLI's default install mode.
-- To install a different skill from a repository created with this template, replace `developing-skills` with the name shown by `--list`.
+- To install the other bundled skill, or a skill from a repository created with this template, replace `developing-skills` with the name shown by `--list`.
 
-The CLI installs skill files; it does not install the skill's own npm dependencies. Before using `developing-skills` helpers from a CLI-installed copy, run `npm install` once in its installed directory (see [Install and verify](docs/install.md#install-with-the-skills-cli)).
+The CLI installs skill files; it does not install npm dependencies declared by a skill. Before using `developing-skills` helpers from a CLI-installed copy, run `npm install` once in its installed directory (see [Install and verify](docs/install.md#install-with-the-skills-cli)).
 
 Start a new agent session after installing and ask:
 
 > Use developing-skills to help me create a skill for ...
 
-If you are working inside this repository, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) already point your agent to the local guide; installation is for using it from other projects. For other agents, custom directories such as `~/.dsh/skills`, verification, updates, removal, and troubleshooting, see [Install and verify developing-skills](docs/install.md).
+If you are working inside this repository, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) already point your agent to the local guides; installation is for using them from other projects. For other agents, custom directories such as `~/.dsh/skills`, verification, updates, removal, and troubleshooting, see [Install and verify the bundled skills](docs/install.md).
 
 ## Use developing-skills
 
@@ -51,6 +52,20 @@ The skill follows four phases (its [detailed workflow](skills/developing-skills/
 4. Validate the package, prove standalone portability, and report what remains unverified.
 
 See [Using developing-skills](docs/using-developing-skills.md) for prompt examples, what a ready result looks like, and how to act on its findings. The detailed authoring and evaluation guidance lives with the skill: [authoring guide](skills/developing-skills/references/authoring.md), [evaluation guide](skills/developing-skills/references/evaluation.md), and [checks and installation](skills/developing-skills/references/checks-and-install.md).
+
+## Maintain the repository
+
+`maintaining-skills` is the maintenance doctor for this repository. It performs a read-only scan of upstream specification or tooling drift, dependency updates and advisories, CI health, and open issues or pull requests. It returns a numbered list of proposed work, and changes nothing until you reply with the IDs you choose.
+
+```bash
+npx skills add ai-magpie/agent-skills-template --skill maintaining-skills -a claude-code -g -y
+```
+
+Use `-a codex` for Codex or DSH. Start a new session and ask:
+
+> Use maintaining-skills to run a maintenance check on this repository.
+
+The skill's [upstream baseline](skills/maintaining-skills/references/upstream-baseline.json) records the specification, guidance, and CLI-documentation commits it was last checked against. The [maintenance playbook](skills/maintaining-skills/references/maintenance-playbook.md) describes the read-only checks and the [report template](skills/maintaining-skills/assets/MAINTENANCE-REPORT.template.md) shows the decision list it produces.
 
 ## Start from this template
 
@@ -93,6 +108,10 @@ skills/
     references/             # loaded only when needed
     assets/                 # skill and evaluation-plan templates
     scripts/                # scaffold, validation, and custom install helpers
+  maintaining-skills/       # maintenance doctor and upstream baseline
+    SKILL.md
+    references/
+    assets/
 docs/                       # installation and usage guides
 .github/workflows/check.yml # CI checks Node 24.0.0 and 26
 .nvmrc                      # local Node version (26 LTS)
@@ -104,7 +123,7 @@ tsconfig.json               # type checking only; no build output
 tests/                      # test-runner coverage for helpers
 ```
 
-The helper scripts and templates live inside `developing-skills` so the skill remains useful when its directory is copied. Its `scripts/` need Node.js 24 or newer. If you copy the skill outside this repository, run `npm install` once inside the copied `developing-skills` directory to install its `yaml` dependency.
+The helper scripts live inside `developing-skills`; `maintaining-skills` contains its baseline and report template. Both folders are self-contained. The scripts in `developing-skills` need Node.js 24 or newer. If you copy that skill outside this repository, run `npm install` once inside the copied `developing-skills` directory to install its `yaml` dependency.
 
 The root contains no per-skill registry or host-specific plugin manifests. Add those only when a real distribution requirement calls for them.
 

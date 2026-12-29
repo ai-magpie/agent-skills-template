@@ -1,6 +1,8 @@
-# Install and verify developing-skills
+# Install and verify the bundled skills
 
-`developing-skills` is the authoring guide bundled with this repository. Use this guide when you want it available in another project or in every project on your machine. If you are working inside a clone of this repository, [AGENTS.md](../AGENTS.md) and [CLAUDE.md](../CLAUDE.md) already point your agent to the local copy; you do not need to install anything.
+This repository bundles two skills: `developing-skills` for authoring and improving skills, and `maintaining-skills` for periodic maintenance checks. They use the same install commands; the examples below use `developing-skills`. For the maintenance skill, replace `--skill developing-skills` with `--skill maintaining-skills`.
+
+Use this guide when you want either skill available in another project or in every project on your machine. If you are working inside a clone of this repository, [AGENTS.md](../AGENTS.md) and [CLAUDE.md](../CLAUDE.md) already point your agent to the local copies; you do not need to install anything.
 
 ## Before you start
 
@@ -47,7 +49,7 @@ DSH has no separate target in the current CLI. Its project roots are `.dsh/skill
 
 The [skills CLI documentation](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) lists the other supported targets, scope rules, and options. Use `--copy` when you need independent files instead of the CLI's default install mode.
 
-The CLI installs the skill files but does not install the npm dependencies declared by the skill. Before using the generator or validator in a CLI-installed copy, run `npm install` once inside the installed `developing-skills` directory. For example, for the Claude Code user-level install above:
+Only `developing-skills` declares npm dependencies; `maintaining-skills` has none. The CLI installs skill files but does not install npm dependencies declared by a skill. Before using the generator or validator in a CLI-installed `developing-skills` copy, run `npm install` once inside its installed directory. For example, for the Claude Code user-level install above:
 
 ```bash
 npm install --prefix "$HOME/.claude/skills/developing-skills"
@@ -63,7 +65,7 @@ npx skills list -g -a claude-code
 npx skills list -g -a codex
 ```
 
-The exact wording depends on the CLI version and install mode, but `developing-skills` should be listed. This confirms that the CLI recorded the install; it does not prove that a running agent has loaded it. Open a new agent session and ask explicitly:
+The exact wording depends on the CLI version and install mode, but the skill you installed should be listed. This confirms that the CLI recorded the install; it does not prove that a running agent has loaded it. Open a new agent session and ask explicitly:
 
 > Use developing-skills to help me create a skill for ...
 
@@ -80,6 +82,8 @@ npx skills remove developing-skills -g -y
 ```
 
 Omit `-g` for a project-level install. `npx skills check` is read-only; `update` fetches the newest version of the tracked source. If you installed from a local filesystem path, the CLI cannot check that source for updates; re-run `npx skills add` from that path or use a Git source.
+
+The same update and remove commands work for `maintaining-skills`; replace the skill name.
 
 ## Use a custom directory
 
@@ -99,7 +103,7 @@ This route copies files and does not manage a lockfile or future updates. After 
 
 ## Working inside this repository
 
-You do not need a separate install while working in this repository: [AGENTS.md](../AGENTS.md) and [CLAUDE.md](../CLAUDE.md) point coding agents at the local [`developing-skills`](../skills/developing-skills/SKILL.md). If you want your agent to discover it through its normal skill directory, run a project-level install without `-g`; the installed copies are ignored by Git.
+You do not need a separate install while working in this repository: [AGENTS.md](../AGENTS.md) and [CLAUDE.md](../CLAUDE.md) point coding agents at the local [`developing-skills`](../skills/developing-skills/SKILL.md) and [`maintaining-skills`](../skills/maintaining-skills/SKILL.md). If you want your agent to discover them through its normal skill directory, run a project-level install without `-g`; the installed copies are ignored by Git.
 
 ## Troubleshooting
 
@@ -120,5 +124,6 @@ Skills are instructions and scripts that run with the permissions of your agent.
 ## Next
 
 - [Read the skill definition](../skills/developing-skills/SKILL.md)
+- [Read the maintenance skill definition](../skills/maintaining-skills/SKILL.md)
 - [Using developing-skills](using-developing-skills.md)
 - [Return to the README](../README.md)

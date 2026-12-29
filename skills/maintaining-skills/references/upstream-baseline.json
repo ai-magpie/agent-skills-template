@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-12-29",
+  "sources": [
+    {
+      "id": "agent-skills-spec",
+      "label": "Agent Skills specification",
+      "repo": "agentskills/agentskills",
+      "path": "docs/specification.mdx",
+      "commit": "217be548739f21d6008915c29aefe320ea1a90af",
+      "url": "https://github.com/agentskills/agentskills/blob/217be548739f21d6008915c29aefe320ea1a90af/docs/specification.mdx",
+      "why": "Authoritative rules for the SKILL.md format and discovery."
+    },
+    {
+      "id": "anthropic-skill-creator",
+      "label": "Anthropic skill-creator guidance",
+      "repo": "anthropics/skills",
+      "path": "skills/skill-creator/SKILL.md",
+      "commit": "b0cbd3df1533b396d281a6886d5132f623393a9c",
+      "url": "https://github.com/anthropics/skills/blob/b0cbd3df1533b396d281a6886d5132f623393a9c/skills/skill-creator/SKILL.md",
+      "why": "Reference guidance used for authoring and evaluation advice."
+    },
+    {
+      "id": "skills-cli-commands",
+      "label": "skills CLI command reference",
+      "repo": "vercel-labs/skills",
+      "path": "docs/commands.md",
+      "commit": "c4378c87c18c62a9831f4bcf0dc2ed3961687d21",
+      "url": "https://github.com/vercel-labs/skills/blob/c4378c87c18c62a9831f4bcf0dc2ed3961687d21/docs/commands.md",
+      "why": "Source for installation, update, and removal commands in the guides."
+    },
+    {
+      "id": "skills-cli-agents",
+      "label": "skills CLI supported agents",
+      "repo": "vercel-labs/skills",
+      "path": "docs/agents.md",
+      "commit": "f6a743e03324ad93067f25098e16feaf367ed966",
+      "url": "https://github.com/vercel-labs/skills/blob/f6a743e03324ad93067f25098e16feaf367ed966/docs/agents.md",
+      "why": "Source for agent target names and installation paths in the guides."
+    }
+  ]
+}
