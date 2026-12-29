@@ -73,6 +73,8 @@ Omit `-g` to install into the current project only. Start a new session and ask:
 
 > Use maintaining-skills to run a maintenance check on this repository.
 
+See [Using maintaining-skills](docs/using-maintaining-skills.md) for how to read the report, choose IDs, and control what happens next.
+
 The skill's [upstream baseline](skills/maintaining-skills/references/upstream-baseline.json) records the specification, guidance, and CLI-documentation commits it was last checked against. The [maintenance playbook](skills/maintaining-skills/references/maintenance-playbook.md) describes the read-only checks and the [report template](skills/maintaining-skills/assets/MAINTENANCE-REPORT.template.md) shows the decision list it produces.
 
 ## Start from this template
