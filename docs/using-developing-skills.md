@@ -8,7 +8,7 @@ For periodic upkeep, dependency updates, upstream specification changes, or open
 
 ## Before you start
 
-If you work in a clone of this repository, [AGENTS.md](../AGENTS.md) already points your agent to the local guide. To use the skill in another project, follow [Install and verify developing-skills](install.md) first.
+If you work in a clone of this repository, [AGENTS.md](../AGENTS.md) already points your agent to the local guides. To use the skill in another project, follow [Install and verify the bundled skills](install.md) first.
 
 ## A first request
 
@@ -108,7 +108,7 @@ Then ask the agent to make the smallest change that addresses the observation an
 
 ## Next
 
-- [Install and verify developing-skills](install.md)
+- [Install and verify the bundled skills](install.md)
 - [Read the skill definition](../skills/developing-skills/SKILL.md)
 - [Authoring guide](../skills/developing-skills/references/authoring.md)
 - [Evaluation guide](../skills/developing-skills/references/evaluation.md)
