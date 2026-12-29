@@ -118,6 +118,35 @@ test('local links must exist and stay inside the skill directory', (t) => {
   assert.ok(errors.some((error) => error.message.includes('outside the skill directory')));
 });
 
+test('links that resolve outside through a symlink are rejected', (t) => {
+  const root = tempDir(t);
+  const directory = addSkill(root, 'symlink-linked');
+  mkdirSync(join(directory, 'references'));
+  const outside = join(root, 'outside.md');
+  writeFileSync(outside, 'outside the skill\n');
+  symlinkSync(outside, join(directory, 'references', 'outside.md'));
+  writeFileSync(
+    join(directory, 'SKILL.md'),
+    '---\nname: symlink-linked\ndescription: A test skill with a symlinked reference. Use when asked to test a link.\n---\n\nRead [outside](references/outside.md).\n',
+  );
+
+  const errors = validateSkillDirectory(directory).errors;
+  assert.ok(errors.some((error) => error.message.includes('through a symlink')));
+});
+
+test('YAML alias exhaustion is reported as a validation issue', (t) => {
+  const root = tempDir(t);
+  const directory = addSkill(root, 'alias-skill');
+  const aliases = Array.from({ length: 120 }, () => '*a').join(', ');
+  writeFileSync(
+    join(directory, 'SKILL.md'),
+    `---\nname: alias-skill\ndescription: A test skill for YAML parsing. Use when asked to test YAML.\nmetadata:\n  a: &a value\n  many: [${aliases}]\n---\n\nDo the task.\n`,
+  );
+
+  const result = validateSkillDirectory(directory);
+  assert.ok(result.errors.some((error) => error.message.includes('invalid YAML frontmatter')));
+});
+
 test('the repository has a valid skills root and no nested skill files', () => {
   const result = validateSkillsRoot(actualSkillsRoot);
   assert.deepEqual(result.errors, []);
@@ -215,6 +244,36 @@ test('installSkills copies one skill to a custom target and protects existing co
     () => installSkills({ targetDir: actualSkillsRoot, names: ['developing-skills'] }),
     /outside the source skills directory/,
   );
+});
+
+test('installSkills refuses a target that resolves into the source tree', (t) => {
+  const base = tempDir(t);
+  const source = join(base, 'skills');
+  addSkill(source, 'source-skill');
+  const linkedSource = join(base, 'linked-source');
+  symlinkSync(source, linkedSource);
+
+  assert.throws(
+    () =>
+      installSkills({
+        skillsRoot: source,
+        targetDir: linkedSource,
+        names: ['source-skill'],
+        force: true,
+      }),
+    /outside the source skills directory/,
+  );
+  assert.throws(
+    () =>
+      installSkills({
+        skillsRoot: source,
+        targetDir: join(linkedSource, 'nested-target'),
+        names: ['source-skill'],
+        force: true,
+      }),
+    /outside the source skills directory/,
+  );
+  assert.ok(existsSync(join(source, 'source-skill', 'SKILL.md')));
 });
 
 test('installSkills requires a target when called without options', () => {

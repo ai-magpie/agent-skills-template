@@ -4,7 +4,7 @@
 - **Commit / branch:** `<sha>` on `<branch>`
 - **Worktree:** `<clean, or existing changes>`
 - **Scope:** `<areas checked or omitted>`
-- **Read-only scan:** `<confirm whether the scan changed files>`
+- **Scan side effects:** `<confirm whether the scan changed files; report any it did>`
 - **Sources checked:** `<commands, links, upstream commits>`
 - **Not checked:** `<missing tools, credentials, network, or services>`
 

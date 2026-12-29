@@ -103,7 +103,17 @@ export function parseSkillFrontmatter(source: string, file = 'SKILL.md'): Parsed
     };
   }
 
-  const data: unknown = document.toJS();
+  let data: unknown;
+  try {
+    data = document.toJS();
+  } catch (error) {
+    return {
+      data: null,
+      body: null,
+      errors: [issue(file, `invalid YAML frontmatter: ${errorMessage(error)}`)],
+    };
+  }
+
   if (!isPlainObject(data)) {
     return {
       data: null,
@@ -150,6 +160,7 @@ function validateMarkdownLinks(
   const errors: ValidationIssue[] = [];
   const content = markdownWithoutCode(markdown);
   const linkPattern = /!?\[[^\]\n]*\]\(([^)\n]+)\)/g;
+  const realSkillRoot = realpathSync(skillRoot);
 
   for (const match of content.matchAll(linkPattern)) {
     const rawTarget = match[1];
@@ -202,6 +213,25 @@ function validateMarkdownLinks(
       );
     } else if (!existsSync(resolved)) {
       errors.push(issue(file, `linked file does not exist: ${target}`));
+    } else {
+      let resolvedReal: string;
+      try {
+        resolvedReal = realpathSync(resolved);
+      } catch (error) {
+        errors.push(issue(file, `cannot resolve linked file: ${target}: ${errorMessage(error)}`));
+        continue;
+      }
+      const realPathFromSkill = relative(realSkillRoot, resolvedReal);
+      const escapesSkillThroughSymlink =
+        realPathFromSkill === '..' ||
+        realPathFromSkill.startsWith(`..${sep}`) ||
+        isAbsolute(realPathFromSkill);
+
+      if (escapesSkillThroughSymlink) {
+        errors.push(
+          issue(file, `link resolves outside the skill directory through a symlink: ${target}`),
+        );
+      }
     }
   }
 

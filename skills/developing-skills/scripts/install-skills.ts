@@ -1,8 +1,18 @@
 #!/usr/bin/env node
 
-import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { errorMessage, formatIssues, isMainModule, validateSkillsRoot } from './lib/skills.ts';
 
@@ -38,6 +48,20 @@ function isInside(parent: string, candidate: string): boolean {
   return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path));
 }
 
+function canonicalTargetRoot(value: string): string {
+  let current = resolve(expandHome(value));
+  const missingSegments: string[] = [];
+
+  while (!existsSync(current)) {
+    const parent = dirname(current);
+    if (parent === current) return current;
+    missingSegments.unshift(basename(current));
+    current = parent;
+  }
+
+  return join(realpathSync(current), ...missingSegments);
+}
+
 export function installSkills({
   skillsRoot = defaultSkillsRoot,
   targetDir,
@@ -50,12 +74,14 @@ export function installSkills({
     throw new Error('use either --all or --skill, not both');
   }
 
-  const sourceRoot = resolve(skillsRoot);
-  const targetRoot = resolve(expandHome(targetDir));
-  const validation = validateSkillsRoot(sourceRoot);
+  const sourceRootInput = resolve(skillsRoot);
+  const validation = validateSkillsRoot(sourceRootInput);
   if (validation.errors.length > 0) {
     throw new Error(`source skills failed validation:\n${formatIssues(validation.errors)}`);
   }
+
+  const sourceRoot = realpathSync(sourceRootInput);
+  const targetRoot = canonicalTargetRoot(targetDir);
   if (isInside(sourceRoot, targetRoot)) {
     throw new Error('target directory must be outside the source skills directory');
   }
@@ -77,7 +103,7 @@ export function installSkills({
 
   const conflicts = selected
     .map((name) => join(targetRoot, name))
-    .filter((destination) => existsSync(destination));
+    .filter((destination) => lstatSync(destination, { throwIfNoEntry: false }) !== undefined);
   if (conflicts.length > 0 && !force) {
     throw new Error(
       `refusing to overwrite existing skill directories: ${conflicts.join(', ')}; use --force to replace them`,
@@ -87,16 +113,49 @@ export function installSkills({
   mkdirSync(targetRoot, { recursive: true });
 
   const installed: string[] = [];
-  for (const name of selected) {
-    const source = join(sourceRoot, name);
-    const destination = join(targetRoot, name);
-    if (existsSync(destination)) rmSync(destination, { recursive: true, force: true });
-    cpSync(source, destination, {
-      recursive: true,
-      force: false,
-      errorOnExist: true,
-    });
-    installed.push(destination);
+  const stagingRoot = mkdtempSync(join(targetRoot, '.agent-skills-install-'));
+  let preserveStagingRoot = false;
+
+  try {
+    for (const name of selected) {
+      const source = join(sourceRoot, name);
+      const staged = join(stagingRoot, name);
+      const destination = join(targetRoot, name);
+      const previous = join(stagingRoot, `.previous-${name}`);
+
+      cpSync(source, staged, {
+        recursive: true,
+        force: false,
+        errorOnExist: true,
+      });
+
+      const hadExisting = lstatSync(destination, { throwIfNoEntry: false }) !== undefined;
+      if (hadExisting && !force) {
+        throw new Error(
+          `refusing to overwrite existing skill directories: ${destination}; use --force to replace them`,
+        );
+      }
+
+      if (hadExisting) renameSync(destination, previous);
+      try {
+        renameSync(staged, destination);
+      } catch (error) {
+        if (hadExisting) {
+          try {
+            renameSync(previous, destination);
+          } catch (restoreError) {
+            preserveStagingRoot = true;
+            throw new Error(
+              `could not restore the previous ${name} skill after a failed replacement; it is at ${previous}: ${errorMessage(restoreError)}`,
+            );
+          }
+        }
+        throw error;
+      }
+      installed.push(destination);
+    }
+  } finally {
+    if (!preserveStagingRoot) rmSync(stagingRoot, { recursive: true, force: true });
   }
 
   return installed;

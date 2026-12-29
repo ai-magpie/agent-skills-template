@@ -1,6 +1,6 @@
 # Install and verify the bundled skills
 
-This repository bundles two skills: `developing-skills` for authoring and improving skills, and `maintaining-skills` for periodic maintenance checks. All commands below are ready to copy. They use user-level scope (`-g`); omit `-g` for a project-level install.
+This repository bundles two skills: `developing-skills` for authoring and improving skills, and `maintaining-skills` for periodic maintenance checks. The installation commands below are ready to copy and use user-level scope (`-g`); omit `-g` for a project-level install.
 
 Use this guide when you want either skill available in another project or in every project on your machine. If you are working inside a clone of this repository, [AGENTS.md](../AGENTS.md) and [CLAUDE.md](../CLAUDE.md) already point your agent to the local copies; you do not need to install anything.
 
@@ -61,10 +61,18 @@ DSH has no separate target in the current CLI. Its project roots are `.dsh/skill
 
 The [skills CLI documentation](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) lists the other supported targets, scope rules, and options. Use `--copy` when you need independent files instead of the CLI's default install mode.
 
-Only `developing-skills` declares npm dependencies; `maintaining-skills` has none. The CLI installs skill files but does not install npm dependencies declared by a skill. Before using the generator or validator in a CLI-installed `developing-skills` copy, run `npm install` once inside its installed directory. For example, for the Claude Code user-level install above:
+Only `developing-skills` declares npm dependencies; `maintaining-skills` has none. The CLI installs skill files but does not install npm dependencies declared by a skill. Before using the generator or validator in a CLI-installed `developing-skills` copy, run `npm install` once inside its installed directory. For the user-level paths above:
+
+For Claude Code:
 
 ```bash
 npm install --prefix "$HOME/.claude/skills/developing-skills"
+```
+
+For Codex or DSH:
+
+```bash
+npm install --prefix "$HOME/.agents/skills/developing-skills"
 ```
 
 ### Verify the install
@@ -87,19 +95,24 @@ Or, for a maintenance check:
 
 If the skill does not appear, see [Troubleshooting](#troubleshooting).
 
-### Update or remove it
+### Update or remove a skill
 
-For a global install from GitHub:
+For a global install from GitHub, check and update:
 
 ```bash
 npx skills check -g
 npx skills update developing-skills -g -y
-npx skills remove developing-skills -g -y
 npx skills update maintaining-skills -g -y
+```
+
+To remove a global installation:
+
+```bash
+npx skills remove developing-skills -g -y
 npx skills remove maintaining-skills -g -y
 ```
 
-Omit `-g` for a project-level install. `npx skills check` is read-only; `update` fetches the newest version of the tracked source. If you installed from a local filesystem path, the CLI cannot check that source for updates; re-run `npx skills add` from that path or use a Git source.
+Removal deletes the installed copy. `npx skills check` is read-only; `update` fetches the newest version of the tracked source. If you installed from a local filesystem path, the CLI cannot check that source for updates; re-run `npx skills add` from that path or use a Git source. Omit `-g` for a project-level install.
 
 ## Use a custom directory
 
@@ -116,7 +129,14 @@ npm run install:skills -- --to "$HOME/.dsh/skills" --skill maintaining-skills
 
 `--to` is the skills root: the folder that will directly contain the selected skill folder, not a project directory. The helper validates the source, refuses to write inside this repository's `skills/`, and refuses to overwrite an existing destination unless `--force` is passed. Use `--all` to copy every skill in the repository.
 
-This route copies files and does not manage a lockfile or future updates. After pulling repository changes, run the copy command again. To copy by hand, copy `skills/<name>/` as a whole to `<your-skills-root>/<name>/`. Only `developing-skills` has helper scripts; run `npm install` once inside that copied directory to install its `yaml` dependency.
+This route copies files and does not manage a lockfile or future updates. After pulling repository changes, rerun the copy commands with `--force`. This replaces the existing skill directories and discards local edits inside them, so save those edits first:
+
+```bash
+npm run install:skills -- --to "$HOME/.dsh/skills" --skill developing-skills --force
+npm run install:skills -- --to "$HOME/.dsh/skills" --skill maintaining-skills --force
+```
+
+To copy by hand, copy `skills/<name>/` as a whole to `<your-skills-root>/<name>/`. Only `developing-skills` has helper scripts; run `npm install` once inside that copied directory to install its `yaml` dependency.
 
 ## Working inside this repository
 

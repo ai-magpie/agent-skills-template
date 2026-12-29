@@ -1,6 +1,6 @@
 # Maintenance playbook
 
-Read this with the maintaining-skills skill. Every command here is read-only. If a tool, credential, or source is unavailable, record that under "Not checked" instead of guessing or installing something during the scan.
+Read this with the maintaining-skills skill. The inspection commands here are intended to be read-only, but repository-defined checks can write until you inspect them; follow the safety check in section 2. If a tool, credential, or source is unavailable, record that under "Not checked" instead of guessing or installing something during the scan.
 
 Commands below show the GitHub CLI route. Replace `<owner>/<repo>` with the repository. Skip a section that does not apply, and say why.
 
@@ -12,15 +12,18 @@ git branch --show-current
 git rev-parse HEAD
 git status --short
 git remote -v
+gh repo view --json nameWithOwner,defaultBranchRef
 ```
 
-Do not clean, stash, switch, or reset anything while scanning. A pre-existing dirty worktree is not a finding by itself; note it before running checks so unexpected changes can be distinguished.
+Record the default branch before interpreting CI results. Do not clean, stash, switch, or reset anything while scanning. A pre-existing dirty worktree is not a finding by itself; note it before running checks so unexpected changes can be distinguished.
 
-## 2. Run the repository's own checks
+## 2. Inspect and safely run the repository's checks
 
-If `package.json` defines a `check` or equivalent validation script, run it and record the exact result. If dependencies are missing, report the check as not run instead of installing packages during the scan. Check `git status --short` again afterwards.
+A check command is evidence only if it is safe to run. Before running a script named check, validate, test, lint, or similar, read its package scripts and the commands it calls. Run it only when you can confirm it does not write to the repository: no autofix, snapshot or lockfile update, code generation, in-repo artifact, or commit. The script name is not proof. If you cannot confirm that a check is non-writing, report it as not checked and propose it as a separate action instead.
 
-A failing default-branch check is a high-priority item. A passing check is something to report under "No action", not a reason to invent suggestions.
+In this template, `npm run check` is non-writing: the skill validator, `tsc --noEmit`, the tests, Prettier's check mode, and Markdown lint. Do not substitute `npm run format`. In another repository, run only checks you have confirmed. If dependencies are missing, report the check as not run rather than installing packages during the scan.
+
+Record `git status --short` before and after. If a check unexpectedly changes files, stop, do not discard existing changes, and report those files as evidence. A failure in the current checkout describes that checkout: a feature branch or pre-existing local change can fail without the default branch failing. Call it a default-branch failure only after confirming the checkout is on the default branch or that default-branch CI shows it. A confirmed default-branch failure is a high-priority item. A passing check belongs under "No action", not in a made-up suggestion.
 
 ## 3. Compare the upstream sources
 
@@ -58,7 +61,7 @@ gh api "repos/<owner>/<repo>/dependabot/alerts?state=open&per_page=100"
 ## 5. Check CI and repository health
 
 ```bash
-gh run list --repo <owner>/<repo> --limit 10 \
+gh run list --repo <owner>/<repo> --branch <default-branch> --limit 10 \
   --json databaseId,name,event,status,conclusion,headBranch,createdAt,url
 gh pr list --repo <owner>/<repo> --state open --limit 50 \
   --json number,title,author,isDraft,mergeStateStatus,reviewDecision,statusCheckRollup,updatedAt,url
