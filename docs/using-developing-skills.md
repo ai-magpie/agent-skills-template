@@ -4,6 +4,8 @@
 
 Use it when you have a task that will recur, a skill that is hard to trigger, or a skill whose output is inconsistent. Do not create a skill for a one-off request, a single project fact, or a rule a validator can enforce; the skill will tell you when that is the better choice.
 
+For periodic upkeep, dependency updates, upstream specification changes, or open issues and pull requests, use the [maintaining-skills](../skills/maintaining-skills/SKILL.md) maintenance doctor instead.
+
 ## Before you start
 
 If you work in a clone of this repository, [AGENTS.md](../AGENTS.md) already points your agent to the local guide. To use the skill in another project, follow [Install and verify developing-skills](install.md) first.
