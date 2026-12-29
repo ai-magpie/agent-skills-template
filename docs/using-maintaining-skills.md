@@ -1,6 +1,6 @@
 # Using maintaining-skills
 
-`maintaining-skills` is the maintenance doctor for an Agent Skills repository. It scans for worthwhile upkeep and returns a numbered list for you to choose from. The scan is read-only; it changes nothing until you select items.
+`maintaining-skills` is the maintenance doctor for an Agent Skills repository. It scans for worthwhile upkeep and returns a numbered list for you to choose from. It inspects files and runs only checks confirmed not to write; it changes nothing until you select items.
 
 Use it for periodic upkeep: upstream specification or tooling changes, dependency updates and advisories, CI health, and open issues or pull requests. For creating or changing a specific skill, use [developing-skills](using-developing-skills.md) instead.
 
@@ -14,7 +14,7 @@ You can narrow the scan in the same request. For example:
 
 > Use maintaining-skills to check dependencies and open pull requests only.
 
-The report records the repository, branch, commit, worktree state, what was checked, and anything that could not be verified. If a tool, credential, or source is unavailable, that belongs under "Not checked" rather than in the action list.
+The report records the repository, branch, commit, worktree state, what was checked, and anything that could not be verified. If a tool, credential, or source is unavailable, or a repository check cannot be confirmed as non-writing, that belongs under "Not checked" rather than in the action list.
 
 ## Read the report
 

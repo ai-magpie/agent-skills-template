@@ -9,17 +9,19 @@
 
 ## Trigger cases
 
-| #   | Realistic prompt | Expected           | Observed | Verdict |
-| --- | ---------------- | ------------------ | -------- | ------- |
-| 1   |                  | should trigger     |          |         |
-| 2   |                  | should trigger     |          |         |
-| 3   |                  | should not trigger |          |         |
+| #   | Realistic prompt | Expected           | Observed (runs and evidence) | Verdict |
+| --- | ---------------- | ------------------ | ---------------------------- | ------- |
+| 1   |                  | should trigger     |                              |         |
+| 2   |                  | should trigger     |                              |         |
+| 3   |                  | should not trigger |                              |         |
 
 ## Behavior cases
 
 | #   | Prompt and inputs | Acceptance criteria | Without skill or old version | With skill or new version |
 | --- | ----------------- | ------------------- | ---------------------------- | ------------------------- |
 | 1   |                   |                     |                              |                           |
+
+<!-- For load-bearing or variable outcomes, record the number of independent runs, the pass count, and the evidence for each run. A single run is exploratory. -->
 
 ## Evidence
 

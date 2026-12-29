@@ -14,13 +14,13 @@ This runs the skill validator, TypeScript type checking, the helper test suite, 
 
 `npm run check:skills` checks every direct child directory under `skills/`: frontmatter, directory/name agreement, local links, and accidental nested `SKILL.md` files. The validator expects at least one skill under `skills/`.
 
-If this skill is installed outside the template repository, use its bundled validator instead. It treats the parent of this skill's directory as the skills root:
+If this skill is installed outside the template repository, use its bundled validator with the skills source root that contains the skill(s) you want to check:
 
 ```bash
-node <this skill directory>/scripts/check-skills.ts
+node <this skill directory>/scripts/check-skills.ts <skills-root>
 ```
 
-In a standalone copy, run `npm install` once inside the copied `developing-skills` directory so the validator can load its `yaml` dependency.
+Use a dedicated source root that contains only skill directories. The validator rejects loose files at that root and does not follow symlinked skill directories, so do not point it at a general user-level skills directory or a link-mode installation. If the installed copy sits alone, you can omit the argument; it defaults to the parent of this skill's directory. In a standalone copy, run `npm install` once inside the copied `developing-skills` directory so the validator can load its `yaml` dependency.
 
 ## Prove that a skill is portable
 

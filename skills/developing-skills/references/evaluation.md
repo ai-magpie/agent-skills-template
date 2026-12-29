@@ -35,6 +35,8 @@ Avoid tests that would pass without the skill. A skill's value shows up when a f
 
 If no fresh-context runner is available, do not silently downgrade the test to a memory check. Record what was not tested and why.
 
+For a load-bearing or variable outcome, one run is not reliability evidence. Repeat the case in independent fresh sessions and record the pass count and the evidence for each run. Use one run for quick debugging or for a deterministic check whose evidence is directly inspectable; label that run exploratory.
+
 ## Write assertions that can fail
 
 An assertion is a short, observable statement that can pass only when the task really succeeded. Prefer results over style.

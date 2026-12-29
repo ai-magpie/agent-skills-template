@@ -24,8 +24,8 @@
       "label": "skills CLI command reference",
       "repo": "vercel-labs/skills",
       "path": "docs/commands.md",
-      "commit": "c4378c87c18c62a9831f4bcf0dc2ed3961687d21",
-      "url": "https://github.com/vercel-labs/skills/blob/c4378c87c18c62a9831f4bcf0dc2ed3961687d21/docs/commands.md",
+      "commit": "5255b3c037a014960819b2038a0a20d9e116ce85",
+      "url": "https://github.com/vercel-labs/skills/blob/5255b3c037a014960819b2038a0a20d9e116ce85/docs/commands.md",
       "why": "Source for installation, update, and removal commands in the guides."
     },
     {
