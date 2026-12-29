@@ -21,7 +21,7 @@ This is the recommended route for agent-supported install locations.
    npx skills add ai-magpie/agent-skills-template --list
    ```
 
-2. Install `developing-skills` for the agent you use.
+2. Install the skill you want for the agent you use. The examples below use `developing-skills`.
 
    For Claude Code, user-level:
 
@@ -97,9 +97,9 @@ npm install
 npm run install:skills -- --to "$HOME/.dsh/skills" --skill developing-skills
 ```
 
-`--to` is the skills root: the folder that will directly contain `developing-skills/`, not a project directory. The helper validates the source, refuses to write inside this repository's `skills/`, and refuses to overwrite an existing destination unless `--force` is passed. Use `--all` to copy every skill in the repository.
+`--to` is the skills root: the folder that will directly contain the selected skill folder, not a project directory. The helper validates the source, refuses to write inside this repository's `skills/`, and refuses to overwrite an existing destination unless `--force` is passed. Use `--skill maintaining-skills` to copy the maintenance skill, or `--all` to copy every skill in the repository.
 
-This route copies files and does not manage a lockfile or future updates. After pulling repository changes, run the copy command again. If you copy the folder by hand, copy `skills/developing-skills/` as a whole to `<your-skills-root>/developing-skills/`. When you want to run its TypeScript helpers in a standalone copy, run `npm install` once inside that copied `developing-skills` directory to install the `yaml` dependency.
+This route copies files and does not manage a lockfile or future updates. After pulling repository changes, run the copy command again. To copy by hand, copy `skills/<name>/` as a whole to `<your-skills-root>/<name>/`. Only `developing-skills` has helper scripts; run `npm install` once inside that copied directory to install its `yaml` dependency.
 
 ## Working inside this repository
 
@@ -107,19 +107,19 @@ You do not need a separate install while working in this repository: [AGENTS.md]
 
 ## Troubleshooting
 
-| Symptom                                                | What to try                                                                                                                                      |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `EBADDEVENGINES` or `EBADENGINE`                       | Check `node --version` and `npm --version`; use Node.js 24+ and npm 11+. In this repository, `.nvmrc` selects Node 26 for nvm users.             |
-| The skill is not listed after installation             | Confirm the scope (`-g` or project), agent target, and directory. Run `npx skills list -g -a <agent>` from the directory where you installed it. |
-| The agent still does not use it                        | Start a new session. Ask for it by name first: "Use developing-skills to ...". Auto-selection depends on the agent and its skill catalog.        |
-| `Cannot find package 'yaml'` in a standalone copy      | Run `npm install` once inside the copied `developing-skills` directory.                                                                          |
-| `skills update` says a local path cannot be checked    | Reinstall from that path with `npx skills add`, or install from the GitHub repository so the CLI can track updates.                              |
-| `developing-skills` is missing from a custom directory | Check that the target is the skills root, not its parent or child. The helper creates `<target>/developing-skills/`.                             |
-| Permission or conflict errors during a custom copy     | The helper refuses to overwrite an existing skill folder unless you pass `--force`. Choose another destination or replace it deliberately.       |
+| Symptom                                               | What to try                                                                                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `EBADDEVENGINES` or `EBADENGINE`                      | Check `node --version` and `npm --version`; use Node.js 24+ and npm 11+. In this repository, `.nvmrc` selects Node 26 for nvm users.             |
+| The skill is not listed after installation            | Confirm the scope (`-g` or project), agent target, and directory. Run `npx skills list -g -a <agent>` from the directory where you installed it. |
+| The agent still does not use it                       | Start a new session. Ask for the skill by name first. Auto-selection depends on the agent and its skill catalog.                                 |
+| `Cannot find package 'yaml'` in a standalone copy     | Run `npm install` once inside the copied `developing-skills` directory.                                                                          |
+| `skills update` says a local path cannot be checked   | Reinstall from that path with `npx skills add`, or install from the GitHub repository so the CLI can track updates.                              |
+| The selected skill is missing from a custom directory | Check that the target is the skills root, not its parent or child. The helper creates `<target>/<skill-name>/`.                                  |
+| Permission or conflict errors during a custom copy    | The helper refuses to overwrite an existing skill folder unless you pass `--force`. Choose another destination or replace it deliberately.       |
 
 ## Review before you install
 
-Skills are instructions and scripts that run with the permissions of your agent. Read `SKILL.md` and any bundled scripts before installing a skill you do not already trust. This repository's skill is present in the source tree for review, and the CLI prints a reminder that skills can run with full agent permissions.
+Skills are instructions and scripts that run with the permissions of your agent. Read `SKILL.md` and any bundled scripts before installing a skill you do not already trust. Both skills are present in the source tree for review, and the CLI prints a reminder that skills can run with full agent permissions.
 
 ## Next
 

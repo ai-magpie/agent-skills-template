@@ -34,7 +34,7 @@ npx skills add ai-magpie/agent-skills-template --skill developing-skills -a code
 - Use `--copy` if you need independent files rather than the CLI's default install mode.
 - To install the other bundled skill, or a skill from a repository created with this template, replace `developing-skills` with the name shown by `--list`.
 
-The CLI installs skill files; it does not install npm dependencies declared by a skill. Before using `developing-skills` helpers from a CLI-installed copy, run `npm install` once in its installed directory (see [Install and verify](docs/install.md#install-with-the-skills-cli)).
+Only `developing-skills` declares npm dependencies, and the CLI does not install them. Before using its helpers from a CLI-installed copy, run `npm install` once in that directory (see [Install and verify](docs/install.md#install-with-the-skills-cli)).
 
 Start a new agent session after installing and ask:
 
@@ -44,7 +44,7 @@ If you are working inside this repository, [AGENTS.md](AGENTS.md) and [CLAUDE.md
 
 ## Use developing-skills
 
-The skill follows four phases (its [detailed workflow](skills/developing-skills/SKILL.md) breaks them into smaller steps):
+`developing-skills` follows four phases (its [detailed workflow](skills/developing-skills/SKILL.md) breaks them into smaller steps):
 
 1. Frame and design the need, checking for overlap with existing skills.
 2. Write the skill, adding references, scripts, or assets only when they help.
@@ -55,7 +55,7 @@ See [Using developing-skills](docs/using-developing-skills.md) for prompt exampl
 
 ## Maintain the repository
 
-`maintaining-skills` is the maintenance doctor for this repository. It performs a read-only scan of upstream specification or tooling drift, dependency updates and advisories, CI health, and open issues or pull requests. It returns a numbered list of proposed work, and changes nothing until you reply with the IDs you choose.
+`maintaining-skills` is the maintenance doctor for Agent Skills repositories. It performs a read-only scan of upstream specification or tooling drift, dependency updates and advisories, CI health, and open issues or pull requests. It returns a numbered list of proposed work, and changes nothing until you reply with the IDs you choose.
 
 ```bash
 npx skills add ai-magpie/agent-skills-template --skill maintaining-skills -a claude-code -g -y
