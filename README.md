@@ -32,7 +32,7 @@ npx skills add ai-magpie/agent-skills-template --skill developing-skills -a code
 - Omit `-g` to install into the current project only.
 - DSH has no separate target in the current CLI. Its project roots are `.dsh/skills/` and `.agents/skills/`, and its user roots are `~/.dsh/skills/` and `~/.agents/skills/`. Use the `codex` target for the shared `.agents` directories.
 - Use `--copy` if you need independent files rather than the CLI's default install mode.
-- To install the other bundled skill, or a skill from a repository created with this template, replace `developing-skills` with the name shown by `--list`.
+- To install a skill from another repository created with this template, replace `developing-skills` with the name shown by `--list`.
 
 Only `developing-skills` declares npm dependencies, and the CLI does not install them. Before using its helpers from a CLI-installed copy, run `npm install` once in that directory (see [Install and verify](docs/install.md#install-with-the-skills-cli)).
 
@@ -57,11 +57,19 @@ See [Using developing-skills](docs/using-developing-skills.md) for prompt exampl
 
 `maintaining-skills` is the maintenance doctor for Agent Skills repositories. It performs a read-only scan of upstream specification or tooling drift, dependency updates and advisories, CI health, and open issues or pull requests. It returns a numbered list of proposed work, and changes nothing until you reply with the IDs you choose.
 
+For Claude Code, user-level:
+
 ```bash
 npx skills add ai-magpie/agent-skills-template --skill maintaining-skills -a claude-code -g -y
 ```
 
-Use `-a codex` for Codex or DSH. Start a new session and ask:
+For Codex or DSH, user-level:
+
+```bash
+npx skills add ai-magpie/agent-skills-template --skill maintaining-skills -a codex -g -y
+```
+
+Omit `-g` to install into the current project only. Start a new session and ask:
 
 > Use maintaining-skills to run a maintenance check on this repository.
 

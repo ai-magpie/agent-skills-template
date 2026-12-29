@@ -1,6 +1,6 @@
 # Install and verify the bundled skills
 
-This repository bundles two skills: `developing-skills` for authoring and improving skills, and `maintaining-skills` for periodic maintenance checks. They use the same install commands; the examples below use `developing-skills`. For the maintenance skill, replace `--skill developing-skills` with `--skill maintaining-skills`.
+This repository bundles two skills: `developing-skills` for authoring and improving skills, and `maintaining-skills` for periodic maintenance checks. All commands below are ready to copy. They use user-level scope (`-g`); omit `-g` for a project-level install.
 
 Use this guide when you want either skill available in another project or in every project on your machine. If you are working inside a clone of this repository, [AGENTS.md](../AGENTS.md) and [CLAUDE.md](../CLAUDE.md) already point your agent to the local copies; you do not need to install anything.
 
@@ -21,18 +21,30 @@ This is the recommended route for agent-supported install locations.
    npx skills add ai-magpie/agent-skills-template --list
    ```
 
-2. Install the skill you want for the agent you use. The examples below use `developing-skills`.
+2. Install the skill you want. Each command below is ready to copy.
 
-   For Claude Code, user-level:
+   `developing-skills` for Claude Code:
 
    ```bash
    npx skills add ai-magpie/agent-skills-template --skill developing-skills -a claude-code -g -y
    ```
 
-   For Codex or DSH, user-level:
+   `developing-skills` for Codex or DSH:
 
    ```bash
    npx skills add ai-magpie/agent-skills-template --skill developing-skills -a codex -g -y
+   ```
+
+   `maintaining-skills` for Claude Code:
+
+   ```bash
+   npx skills add ai-magpie/agent-skills-template --skill maintaining-skills -a claude-code -g -y
+   ```
+
+   `maintaining-skills` for Codex or DSH:
+
+   ```bash
+   npx skills add ai-magpie/agent-skills-template --skill maintaining-skills -a codex -g -y
    ```
 
    Omit `-g` to install into the current project only. `-y` skips confirmation prompts after you have selected the skill, target, and scope.
@@ -69,6 +81,10 @@ The exact wording depends on the CLI version and install mode, but the skill you
 
 > Use developing-skills to help me create a skill for ...
 
+Or, for a maintenance check:
+
+> Use maintaining-skills to run a maintenance check on this repository.
+
 If the skill does not appear, see [Troubleshooting](#troubleshooting).
 
 ### Update or remove it
@@ -79,11 +95,11 @@ For a global install from GitHub:
 npx skills check -g
 npx skills update developing-skills -g -y
 npx skills remove developing-skills -g -y
+npx skills update maintaining-skills -g -y
+npx skills remove maintaining-skills -g -y
 ```
 
 Omit `-g` for a project-level install. `npx skills check` is read-only; `update` fetches the newest version of the tracked source. If you installed from a local filesystem path, the CLI cannot check that source for updates; re-run `npx skills add` from that path or use a Git source.
-
-The same update and remove commands work for `maintaining-skills`; replace the skill name.
 
 ## Use a custom directory
 
@@ -95,9 +111,10 @@ cd agent-skills-template
 npm install
 
 npm run install:skills -- --to "$HOME/.dsh/skills" --skill developing-skills
+npm run install:skills -- --to "$HOME/.dsh/skills" --skill maintaining-skills
 ```
 
-`--to` is the skills root: the folder that will directly contain the selected skill folder, not a project directory. The helper validates the source, refuses to write inside this repository's `skills/`, and refuses to overwrite an existing destination unless `--force` is passed. Use `--skill maintaining-skills` to copy the maintenance skill, or `--all` to copy every skill in the repository.
+`--to` is the skills root: the folder that will directly contain the selected skill folder, not a project directory. The helper validates the source, refuses to write inside this repository's `skills/`, and refuses to overwrite an existing destination unless `--force` is passed. Use `--all` to copy every skill in the repository.
 
 This route copies files and does not manage a lockfile or future updates. After pulling repository changes, run the copy command again. To copy by hand, copy `skills/<name>/` as a whole to `<your-skills-root>/<name>/`. Only `developing-skills` has helper scripts; run `npm install` once inside that copied directory to install its `yaml` dependency.
 
@@ -107,15 +124,15 @@ You do not need a separate install while working in this repository: [AGENTS.md]
 
 ## Troubleshooting
 
-| Symptom                                               | What to try                                                                                                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `EBADDEVENGINES` or `EBADENGINE`                      | Check `node --version` and `npm --version`; use Node.js 24+ and npm 11+. In this repository, `.nvmrc` selects Node 26 for nvm users.             |
-| The skill is not listed after installation            | Confirm the scope (`-g` or project), agent target, and directory. Run `npx skills list -g -a <agent>` from the directory where you installed it. |
-| The agent still does not use it                       | Start a new session. Ask for the skill by name first. Auto-selection depends on the agent and its skill catalog.                                 |
-| `Cannot find package 'yaml'` in a standalone copy     | Run `npm install` once inside the copied `developing-skills` directory.                                                                          |
-| `skills update` says a local path cannot be checked   | Reinstall from that path with `npx skills add`, or install from the GitHub repository so the CLI can track updates.                              |
-| The selected skill is missing from a custom directory | Check that the target is the skills root, not its parent or child. The helper creates `<target>/<skill-name>/`.                                  |
-| Permission or conflict errors during a custom copy    | The helper refuses to overwrite an existing skill folder unless you pass `--force`. Choose another destination or replace it deliberately.       |
+| Symptom                                               | What to try                                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EBADDEVENGINES` or `EBADENGINE`                      | Check `node --version` and `npm --version`; use Node.js 24+ and npm 11+. In this repository, `.nvmrc` selects Node 26 for nvm users.        |
+| The skill is not listed after installation            | Confirm the scope (`-g` or project), agent target, and directory. Run `npx skills list -g -a claude-code` or `npx skills list -g -a codex`. |
+| The agent still does not use it                       | Start a new session. Ask for the skill by name first. Auto-selection depends on the agent and its skill catalog.                            |
+| `Cannot find package 'yaml'` in a standalone copy     | Run `npm install` once inside the copied `developing-skills` directory.                                                                     |
+| `skills update` says a local path cannot be checked   | Reinstall from that path with `npx skills add`, or install from the GitHub repository so the CLI can track updates.                         |
+| The selected skill is missing from a custom directory | Check that the target is the skills root, not its parent or child. The helper creates `<target>/<skill-name>/`.                             |
+| Permission or conflict errors during a custom copy    | The helper refuses to overwrite an existing skill folder unless you pass `--force`. Choose another destination or replace it deliberately.  |
 
 ## Review before you install
 
