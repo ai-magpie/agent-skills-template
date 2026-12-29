@@ -4,7 +4,7 @@
 
 Use it when you have a task that will recur, a skill that is hard to trigger, or a skill whose output is inconsistent. Do not create a skill for a one-off request, a single project fact, or a rule a validator can enforce; the skill will tell you when that is the better choice.
 
-For periodic upkeep, dependency updates, upstream specification changes, or open issues and pull requests, use the [maintaining-skills](../skills/maintaining-skills/SKILL.md) maintenance doctor instead.
+For periodic upkeep, dependency updates, upstream specification changes, or open issues and pull requests, use the [maintaining-skills maintenance doctor](using-maintaining-skills.md) instead.
 
 ## Before you start
 

@@ -143,4 +143,5 @@ Skills are instructions and scripts that run with the permissions of your agent.
 - [Read the skill definition](../skills/developing-skills/SKILL.md)
 - [Read the maintenance skill definition](../skills/maintaining-skills/SKILL.md)
 - [Using developing-skills](using-developing-skills.md)
+- [Using maintaining-skills](using-maintaining-skills.md)
 - [Return to the README](../README.md)
